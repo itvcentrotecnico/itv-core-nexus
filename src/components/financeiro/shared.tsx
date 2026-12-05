@@ -10,12 +10,14 @@ import type {
   SubcategoriaFinanceira,
 } from "@/lib/financeiro";
 
+export type FormaFinanceiro = FormaPagamento & { conta_bancaria_id: string | null };
+
 export interface FinanceiroRefs {
   categorias: CategoriaFinanceira[];
   subcategorias: SubcategoriaFinanceira[];
   centros: CentroCusto[];
   fornecedores: { id: string; nome: string }[];
-  formas: FormaPagamento[];
+  formas: FormaFinanceiro[];
 }
 
 /** Cadastros de apoio do Financeiro (categorias, centros de custo, fornecedores, formas). */
@@ -38,13 +40,21 @@ export function useFinanceiroRefs(enabled: boolean) {
         subcategorias: (subs.data ?? []) as SubcategoriaFinanceira[],
         centros: (centros.data ?? []) as CentroCusto[],
         fornecedores: (forns.data ?? []) as { id: string; nome: string }[],
-        formas: (formas.data ?? []) as FormaPagamento[],
+        formas: (formas.data ?? []) as FormaFinanceiro[],
       };
     },
   });
 }
 
 type RpcResponse = { data: unknown; error: { message: string } | null };
+
+/** RPC de leitura que devolve JSON direto, sem o envelope { ok }. */
+export async function rpcFinRaw<T>(fn: string, args: Record<string, unknown>): Promise<T> {
+  const call = supabase.rpc as unknown as (n: string, a: Record<string, unknown>) => Promise<RpcResponse>;
+  const { data, error } = await call.call(supabase, fn, args);
+  if (error) throw new Error(mensagemErro(error));
+  return data as T;
+}
 
 /** Chama RPCs do financeiro com nome dinâmico e padroniza erro. */
 export async function rpcFin<T extends { ok: boolean; message?: string } = FinanceiroRpcResult>(

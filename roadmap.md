@@ -20,6 +20,13 @@
 - [x] Validar acesso autenticado real e bloqueios na prévia — seis recursos 200, escrita 405, fora do escopo 400, sem token 401; títulos sem registros no período consultado
 - [ ] Configurar consumidor HML e disponibilizar versão publicada — requer configuração no projeto Financeiro e publicação
 
+## Redesenho de usabilidade do Financeiro
+- [x] Reorganizar em Hoje, Conferir, Pagar, Lançamentos e Relatórios, com Configurações e botão + Lançar
+- [x] Criar painel de tarefas do dia e resumo mensal usando consultas existentes
+- [x] Simplificar conferência por conta e dia, inclusive espécie, detalhes e desfazer
+- [x] Reorganizar pagamentos, lançamentos, formulários e estados de carregamento/erro
+- [x] Testar interface e fluxos em 390px e 1280px, sem alterar regras ou dados existentes; 19 testes aprovados
+
 ## Módulo Financeiro (plano em .lovable/plan/)
 - [x] Etapa 1 — leitura financeira/folha só com permissão (10 políticas corrigidas, menu/rota protegidos, testes)
 - [x] Etapa 2 — contas bancárias, vínculos e Conferência de recebimentos com trava (dia fechado + conferido)

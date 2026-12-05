@@ -19,6 +19,7 @@ import {
   type TributoStatus,
 } from "@/lib/governanca";
 import { cn } from "@/lib/utils";
+import { FinanceiroError, FinanceiroLoading } from "./ui";
 import {
   Dialog,
   DialogContent,
@@ -123,10 +124,9 @@ export function TributosTab() {
         substitui a apuração fiscal oficial da contabilidade.
       </p>
 
+      {tributosQuery.error && <FinanceiroError mensagem={(tributosQuery.error as Error).message} onRetry={() => void tributosQuery.refetch()} />}
       {tributosQuery.isLoading ? (
-        <div className="rounded-xl border border-border bg-card p-8 text-center text-sm text-muted-foreground">
-          Carregando tributos…
-        </div>
+        <FinanceiroLoading linhas={2} />
       ) : lista.length === 0 ? (
         <div className="rounded-xl border border-dashed border-border bg-card/60 p-10 text-center">
           <Receipt className="mx-auto h-8 w-8 text-muted-foreground" aria-hidden="true" />

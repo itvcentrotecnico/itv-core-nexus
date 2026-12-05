@@ -10,6 +10,7 @@ import { formatCurrencyBRL } from "@/lib/format";
 import { rpcFin } from "./shared";
 import { useContasBancarias } from "./conferencia-tab";
 import type { ContaBancaria } from "@/lib/financeiro-conferencia";
+import { FinanceiroError, FinanceiroLoading } from "./ui";
 
 const TIPO: Record<ContaBancaria["tipo"], string> = { banco: "Banco", carteira: "Carteira digital", especie: "Dinheiro em espécie" };
 
@@ -37,6 +38,9 @@ export function ContasBancariasTab({ podeEditar }: { podeEditar: boolean }) {
     try { await rpcFin("fin_forma_vincular_conta", { p_forma: forma, p_conta: conta || null }); toast.success("Vínculo atualizado."); refresh(); }
     catch (e) { toast.error((e as Error).message); }
   };
+
+  if (contas.isLoading || formas.isLoading) return <FinanceiroLoading linhas={2} />;
+  if (contas.error || formas.error) return <FinanceiroError mensagem={((contas.error ?? formas.error) as Error).message} onRetry={() => { void contas.refetch(); void formas.refetch(); }} />;
 
   return (
     <div className="grid gap-4 lg:grid-cols-2">

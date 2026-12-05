@@ -1,5 +1,5 @@
 import { mensagemErro } from "@/lib/erros";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
@@ -24,6 +24,7 @@ import {
   type Despesa,
 } from "@/lib/financeiro";
 import { rpcFin, useFinanceiroRefs, type FinanceiroRefs } from "./shared";
+import { lerPreferenciasLancamento, salvarPreferenciasLancamento } from "@/lib/financeiro-prefs";
 
 function invalidateFinanceiro(queryClient: ReturnType<typeof useQueryClient>) {
   void queryClient.invalidateQueries({ queryKey: ["financeiro"] });
@@ -208,6 +209,7 @@ export function DespesaForm({
   const queryClient = useQueryClient();
   const refs = useFinanceiroRefs(open);
   const [saving, setSaving] = useState(false);
+  const continuarRef = useRef(false);
 
   const [descricao, setDescricao] = useState("");
   const [categoriaId, setCategoriaId] = useState("");
@@ -227,11 +229,13 @@ export function DespesaForm({
 
   useEffect(() => {
     if (!open) return;
+    const prefs = editing ? null : lerPreferenciasLancamento();
+    continuarRef.current = false;
     setDescricao(editing?.descricao ?? "");
-    setCategoriaId(editing?.categoria_id ?? "");
+    setCategoriaId(editing?.categoria_id ?? prefs?.categoriaId ?? "");
     setSubcategoriaId(editing?.subcategoria_id ?? "");
     setFornecedorId(editing?.fornecedor_id ?? "");
-    setCentroId(editing?.centro_custo_id ?? "");
+    setCentroId(editing?.centro_custo_id ?? prefs?.centroCustoId ?? "");
     setCompetencia(monthFromDateISO(editing?.competencia) || monthFromDateISO(todayManausISO()));
     setDataLancamento(editing?.data_lancamento ?? todayManausISO());
     setVencimento(editing?.vencimento ?? "");
@@ -239,10 +243,10 @@ export function DespesaForm({
     setRecorrente(editing?.recorrente ?? false);
     setObservacao(editing?.observacao ?? "");
     setPaga(false);
-    setFormaId("");
+    setFormaId(prefs?.formaId ?? "");
     setDataPagamento(todayManausISO());
     setJustificativa("");
-  }, [open, editing]);
+  }, [open, editing, continuarRef]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -289,8 +293,19 @@ export function DespesaForm({
               : "Despesa registrada com obrigação em Contas a Pagar."
             : "Despesa registrada.",
         );
+        salvarPreferenciasLancamento({ categoriaId, centroCustoId: centroId, formaId });
       }
       invalidateFinanceiro(queryClient);
+      if (continuarRef.current && !editing) {
+        continuarRef.current = false;
+        setDescricao("");
+        setValor(null);
+        setVencimento("");
+        setObservacao("");
+        setJustificativa("");
+        setPaga(false);
+        return;
+      }
       onClose();
     } catch (err) {
       toast.error(mensagemErro(err, "Falha ao salvar despesa."));
@@ -440,8 +455,9 @@ export function DespesaForm({
             <Button type="button" variant="outline" onClick={onClose} disabled={saving}>
               Cancelar
             </Button>
-            <Button type="submit" disabled={saving || !descricao.trim() || !valor}>
-              {saving ? "Salvando…" : editing ? "Salvar alterações" : "Registrar despesa"}
+            {!editing && <Button type="submit" variant="outline" onClick={() => { continuarRef.current = true; }} disabled={saving || !descricao.trim() || !valor}>Salvar e lançar outra</Button>}
+            <Button type="submit" onClick={() => { continuarRef.current = false; }} disabled={saving || !descricao.trim() || !valor}>
+              {saving ? "Salvando…" : editing ? "Salvar alterações" : "Salvar"}
             </Button>
           </DialogFooter>
         </form>
@@ -464,6 +480,7 @@ export function ContaPagarForm({
   const queryClient = useQueryClient();
   const refs = useFinanceiroRefs(open);
   const [saving, setSaving] = useState(false);
+  const continuarRef = useRef(false);
 
   const [descricao, setDescricao] = useState("");
   const [fornecedorId, setFornecedorId] = useState("");
@@ -483,22 +500,24 @@ export function ContaPagarForm({
 
   useEffect(() => {
     if (!open) return;
+    const prefs = editing ? null : lerPreferenciasLancamento();
+    continuarRef.current = false;
     setDescricao(editing?.descricao ?? "");
     setFornecedorId(editing?.fornecedor_id ?? "");
-    setCategoriaId(editing?.categoria_id ?? "");
+    setCategoriaId(editing?.categoria_id ?? prefs?.categoriaId ?? "");
     setSubcategoriaId(editing?.subcategoria_id ?? "");
-    setCentroId(editing?.centro_custo_id ?? "");
+    setCentroId(editing?.centro_custo_id ?? prefs?.centroCustoId ?? "");
     setCompetencia(monthFromDateISO(editing?.competencia) || monthFromDateISO(todayManausISO()));
     setDataEmissao(editing?.data_emissao ?? todayManausISO());
     setVencimento(editing?.vencimento ?? "");
     setValor(editing?.valor_original ?? null);
-    setFormaId(editing?.forma_pagamento_id ?? "");
+    setFormaId(editing?.forma_pagamento_id ?? prefs?.formaId ?? "");
     setRecorrente(editing?.recorrente ?? false);
     setParcelas(1);
     setIntervalo(30);
     setObservacao(editing?.observacao ?? "");
     setJustificativa("");
-  }, [open, editing]);
+  }, [open, editing, continuarRef]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -542,8 +561,19 @@ export function ContaPagarForm({
             ? `Obrigação criada em ${r["parcelas"]} parcelas.`
             : "Conta a pagar criada.",
         );
+        salvarPreferenciasLancamento({ categoriaId, centroCustoId: centroId, formaId });
       }
       invalidateFinanceiro(queryClient);
+      if (continuarRef.current && !editing) {
+        continuarRef.current = false;
+        setDescricao("");
+        setValor(null);
+        setVencimento("");
+        setObservacao("");
+        setJustificativa("");
+        setParcelas(1);
+        return;
+      }
       onClose();
     } catch (err) {
       toast.error(mensagemErro(err, "Falha ao salvar conta."));
@@ -709,8 +739,9 @@ export function ContaPagarForm({
             <Button type="button" variant="outline" onClick={onClose} disabled={saving}>
               Cancelar
             </Button>
-            <Button type="submit" disabled={saving || !descricao.trim() || !valor || !vencimento}>
-              {saving ? "Salvando…" : editing ? "Salvar alterações" : "Criar obrigação"}
+            {!editing && <Button type="submit" variant="outline" onClick={() => { continuarRef.current = true; }} disabled={saving || !descricao.trim() || !valor || !vencimento}>Salvar e lançar outra</Button>}
+            <Button type="submit" onClick={() => { continuarRef.current = false; }} disabled={saving || !descricao.trim() || !valor || !vencimento}>
+              {saving ? "Salvando…" : editing ? "Salvar alterações" : "Salvar"}
             </Button>
           </DialogFooter>
         </form>
@@ -732,6 +763,7 @@ export function ContaReceberForm({
 }) {
   const queryClient = useQueryClient();
   const [saving, setSaving] = useState(false);
+  const continuarRef = useRef(false);
 
   const [cliente, setCliente] = useState("");
   const [os, setOs] = useState("");
@@ -748,6 +780,7 @@ export function ContaReceberForm({
 
   useEffect(() => {
     if (!open) return;
+    continuarRef.current = false;
     setCliente(editing?.cliente ?? "");
     setOs(editing?.os ?? "");
     setDescricao(editing?.descricao ?? "");
@@ -801,6 +834,19 @@ export function ContaReceberForm({
         );
       }
       invalidateFinanceiro(queryClient);
+      if (continuarRef.current && !editing) {
+        continuarRef.current = false;
+        setCliente("");
+        setOs("");
+        setDescricao("");
+        setOrigem("");
+        setVencimento("");
+        setValor(null);
+        setObservacao("");
+        setJustificativa("");
+        setParcelas(1);
+        return;
+      }
       onClose();
     } catch (err) {
       toast.error(mensagemErro(err, "Falha ao salvar conta."));
@@ -936,11 +982,13 @@ export function ContaReceberForm({
             <Button type="button" variant="outline" onClick={onClose} disabled={saving}>
               Cancelar
             </Button>
+            {!editing && <Button type="submit" variant="outline" onClick={() => { continuarRef.current = true; }} disabled={saving || !cliente.trim() || !descricao.trim() || !valor || !vencimento}>Salvar e lançar outra</Button>}
             <Button
               type="submit"
+              onClick={() => { continuarRef.current = false; }}
               disabled={saving || !cliente.trim() || !descricao.trim() || !valor || !vencimento}
             >
-              {saving ? "Salvando…" : editing ? "Salvar alterações" : "Criar conta a receber"}
+              {saving ? "Salvando…" : editing ? "Salvar alterações" : "Salvar"}
             </Button>
           </DialogFooter>
         </form>

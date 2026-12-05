@@ -7,6 +7,7 @@ import { monthFromDateISO } from "@/lib/financeiro";
 import type { DreGerencial } from "@/lib/governanca";
 import { rpcFin } from "@/components/financeiro/shared";
 import { cn } from "@/lib/utils";
+import { FinanceiroError, FinanceiroLoading } from "./ui";
 
 const money = (n: number | null | undefined) => formatCurrencyBRL(n ?? 0);
 const pct = (n: number | null | undefined) => `${Number(n ?? 0).toFixed(1)}%`;
@@ -71,7 +72,8 @@ export function DreTab() {
         </div>
       </div>
 
-      {dreQuery.isLoading && <p className="text-sm text-muted-foreground">Carregando DRE…</p>}
+      {dreQuery.isLoading && <FinanceiroLoading linhas={2} />}
+      {dreQuery.error && <FinanceiroError mensagem={(dreQuery.error as Error).message} onRetry={() => void dreQuery.refetch()} />}
 
       {d && (
         <>
