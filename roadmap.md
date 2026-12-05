@@ -52,3 +52,9 @@
 - [x] Agendar geração mensal no dia 1 às 06h (America/Manaus) e manter botão manual
 - [x] Separar Hoje, Pagar, Lançamentos, + Lançar, Categorias e DRE por natureza
 - [x] Testar duplicidade, auditoria, totais e políticas; 21 testes aprovados, DRE em 1280px e cadastro em 390px verificados sem salvar dados operacionais
+
+## Navegação Financeiro — Fixas e Variáveis
+- [ ] Unificar pagamentos e despesas em Despesas Fixas e Despesas Variáveis, removendo Pagar e Lançamentos genéricos
+- [ ] Mover Contas a Receber para seção própria e ajustar + Lançar, badges e atalhos do Hoje
+- [ ] Aplicar Grade/Lista lembrada e completar filtros, pagamentos diretos e em lote
+- [ ] Testar em 390px e 1280px sem alterar regras, dados ou permissões

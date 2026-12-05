@@ -116,7 +116,8 @@ export function PagarLoteDialog({ contas, onClose, onDone }: { contas: ContaPaga
   const [comprovante, setComprovante] = useState<File | null>(null);
   const total = contas.reduce((soma, conta) => soma + Number(conta.saldo), 0);
   const forma = refs.data?.formas.find((item) => item.id === formaId);
-  const contaSugerida = contasBancarias.data?.find((item) => item.id === forma?.conta_bancaria_id);
+  const primeiraConta = contas.find((conta) => conta.conta_bancaria_id)?.conta_bancaria_id;
+  const contaSugerida = contasBancarias.data?.find((item) => item.id === (primeiraConta ?? forma?.conta_bancaria_id));
 
   async function pagarLote() {
     setSaving(true);
