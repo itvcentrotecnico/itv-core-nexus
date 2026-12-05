@@ -127,6 +127,20 @@
       "when": 1796485144578,
       "tag": "0017_fix_write_only_rpc_policies_leak",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796485564723,
+      "tag": "0018_financeiro_contas_conferencia_despesa_rapida",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796485593360,
+      "tag": "0019_tipos_custo_leitura_financeiro",
+      "breakpoints": true
     }
   ]
 }

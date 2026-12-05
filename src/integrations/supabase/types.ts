@@ -1880,6 +1880,52 @@ export type Database = {
           },
         ]
       }
+      contas_bancarias: {
+        Row: {
+          agencia: string | null
+          ativo: boolean
+          banco: string | null
+          created_at: string
+          data_saldo_inicial: string | null
+          id: string
+          nome: string
+          numero_conta: string | null
+          saldo_inicial: number | null
+          tipo: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          agencia?: string | null
+          ativo?: boolean
+          banco?: string | null
+          created_at?: string
+          data_saldo_inicial?: string | null
+          id?: string
+          nome: string
+          numero_conta?: string | null
+          saldo_inicial?: number | null
+          tipo: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          agencia?: string | null
+          ativo?: boolean
+          banco?: string | null
+          created_at?: string
+          data_saldo_inicial?: string | null
+          id?: string
+          nome?: string
+          numero_conta?: string | null
+          saldo_inicial?: number | null
+          tipo?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       contas_pagar: {
         Row: {
           cancelado_em: string | null
@@ -2717,15 +2763,18 @@ export type Database = {
           centro_custo_id: string | null
           competencia: string
           comprovante_path: string | null
+          conta_bancaria_id: string | null
           conta_pagar_id: string | null
           created_at: string
           created_by: string | null
+          custo_os_id: string | null
           data_lancamento: string
           descricao: string
           fornecedor_id: string | null
           id: string
           motivo_cancelamento: string | null
           observacao: string | null
+          os_numero: string | null
           recorrente: boolean
           responsavel_id: string
           status: Database["public"]["Enums"]["despesa_status"]
@@ -2743,15 +2792,18 @@ export type Database = {
           centro_custo_id?: string | null
           competencia: string
           comprovante_path?: string | null
+          conta_bancaria_id?: string | null
           conta_pagar_id?: string | null
           created_at?: string
           created_by?: string | null
+          custo_os_id?: string | null
           data_lancamento: string
           descricao: string
           fornecedor_id?: string | null
           id?: string
           motivo_cancelamento?: string | null
           observacao?: string | null
+          os_numero?: string | null
           recorrente?: boolean
           responsavel_id: string
           status?: Database["public"]["Enums"]["despesa_status"]
@@ -2768,15 +2820,18 @@ export type Database = {
           centro_custo_id?: string | null
           competencia?: string
           comprovante_path?: string | null
+          conta_bancaria_id?: string | null
           conta_pagar_id?: string | null
           created_at?: string
           created_by?: string | null
+          custo_os_id?: string | null
           data_lancamento?: string
           descricao?: string
           fornecedor_id?: string | null
           id?: string
           motivo_cancelamento?: string | null
           observacao?: string | null
+          os_numero?: string | null
           recorrente?: boolean
           responsavel_id?: string
           status?: Database["public"]["Enums"]["despesa_status"]
@@ -2809,6 +2864,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "despesas_conta_bancaria_id_fkey"
+            columns: ["conta_bancaria_id"]
+            isOneToOne: false
+            referencedRelation: "contas_bancarias"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "despesas_conta_pagar_id_fkey"
             columns: ["conta_pagar_id"]
             isOneToOne: false
@@ -2827,6 +2889,13 @@ export type Database = {
             columns: ["created_by"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "despesas_custo_os_id_fkey"
+            columns: ["custo_os_id"]
+            isOneToOne: false
+            referencedRelation: "custos_os"
             referencedColumns: ["id"]
           },
           {
@@ -4007,6 +4076,7 @@ export type Database = {
       formas_pagamento: {
         Row: {
           ativo: boolean
+          conta_bancaria_id: string | null
           created_at: string
           eh_dinheiro: boolean
           id: string
@@ -4024,6 +4094,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           ativo?: boolean
+          conta_bancaria_id?: string | null
           created_at?: string
           eh_dinheiro?: boolean
           id?: string
@@ -4040,6 +4111,7 @@ export type Database = {
         }
         Update: {
           ativo?: boolean
+          conta_bancaria_id?: string | null
           created_at?: string
           eh_dinheiro?: boolean
           id?: string
@@ -4054,7 +4126,15 @@ export type Database = {
           taxa_padrao_percentual?: number
           tipo?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "formas_pagamento_conta_bancaria_id_fkey"
+            columns: ["conta_bancaria_id"]
+            isOneToOne: false
+            referencedRelation: "contas_bancarias"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       formas_pagamento_taxas: {
         Row: {
@@ -4948,6 +5028,58 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      recebimentos_conferencias: {
+        Row: {
+          caixa_pagamento_id: string
+          conferido_em: string
+          conferido_por: string | null
+          conta_bancaria_id: string | null
+          data_credito: string | null
+          id: string
+          motivo: string | null
+          status: string
+          valor_liquido_real: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          caixa_pagamento_id: string
+          conferido_em?: string
+          conferido_por?: string | null
+          conta_bancaria_id?: string | null
+          data_credito?: string | null
+          id?: string
+          motivo?: string | null
+          status?: string
+          valor_liquido_real?: number | null
+        }
+        Update: {
+          caixa_pagamento_id?: string
+          conferido_em?: string
+          conferido_por?: string | null
+          conta_bancaria_id?: string | null
+          data_credito?: string | null
+          id?: string
+          motivo?: string | null
+          status?: string
+          valor_liquido_real?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recebimentos_conferencias_caixa_pagamento_id_fkey"
+            columns: ["caixa_pagamento_id"]
+            isOneToOne: true
+            referencedRelation: "caixa_pagamentos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recebimentos_conferencias_conta_bancaria_id_fkey"
+            columns: ["conta_bancaria_id"]
+            isOneToOne: false
+            referencedRelation: "contas_bancarias"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       regras_comissao: {
         Row: {
@@ -6994,6 +7126,79 @@ export type Database = {
       expediente_iniciar: { Args: Record<PropertyKey, never>; Returns: Json }
       expediente_janela_valida: {
         Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      fin_conferencia_especie: {
+        Args: { p_fim: string; p_inicio: string }
+        Returns: Json
+      }
+      fin_conferencia_indicadores: {
+        Args: { p_fim: string; p_inicio: string }
+        Returns: Json
+      }
+      fin_conferencias_listar: {
+        Args: {
+          p_conta?: string
+          p_fim: string
+          p_inicio: string
+          p_status?: string
+        }
+        Returns: Json
+      }
+      fin_conferir: {
+        Args: {
+          p_data_credito?: string
+          p_ids: string[]
+          p_motivo?: string
+          p_status: string
+          p_valor_liquido?: number
+        }
+        Returns: Json
+      }
+      fin_conta_bancaria_salvar: {
+        Args: {
+          p_agencia: string
+          p_ativo: boolean
+          p_banco: string
+          p_data_saldo: string
+          p_id: string
+          p_nome: string
+          p_numero: string
+          p_saldo_inicial: number
+          p_tipo: string
+        }
+        Returns: Json
+      }
+      fin_conta_do_pagamento: {
+        Args: { p_adquirente: string; p_forma: string }
+        Returns: string
+      }
+      fin_despesa_rapida: {
+        Args: {
+          p_categoria_id: string
+          p_centro_custo_id: string
+          p_comprovante_path: string
+          p_conta_bancaria_id: string
+          p_data: string
+          p_descricao: string
+          p_forma_pagamento_id: string
+          p_fornecedor_id: string
+          p_observacao: string
+          p_os: string
+          p_paga: boolean
+          p_subcategoria_id: string
+          p_tipo_custo_id: string
+          p_valor: number
+          p_vencimento: string
+        }
+        Returns: Json
+      }
+      fin_forma_vincular_conta: {
+        Args: { p_conta: string; p_forma: string }
+        Returns: Json
+      }
+      fin_lancamento_travado: {
+        Args: { p_lancamento: string }
         Returns: boolean
       }
       financeiro_fluxo: {

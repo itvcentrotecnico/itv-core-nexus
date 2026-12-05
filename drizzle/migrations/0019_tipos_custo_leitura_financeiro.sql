@@ -1,0 +1,1 @@
+ALTER POLICY tipos_custo_select ON public.tipos_custo USING (public.reference_module_access(ARRAY['pecas','configuracoes','admin','financeiro']));

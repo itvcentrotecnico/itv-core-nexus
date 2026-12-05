@@ -41,6 +41,9 @@ import {
 import { CategoriasTab } from "@/components/financeiro/categorias-tab";
 import { DreTab } from "@/components/financeiro/dre-tab";
 import { TributosTab } from "@/components/financeiro/tributos-tab";
+import { ConferenciaTab } from "@/components/financeiro/conferencia-tab";
+import { ContasBancariasTab } from "@/components/financeiro/contas-bancarias-tab";
+import { DespesaRapidaDialog } from "@/components/financeiro/despesa-rapida";
 
 export const Route = createFileRoute("/_authenticated/financeiro")({
   head: () => ({
@@ -101,16 +104,18 @@ function Badge({ label, className }: { label: string; className: string }) {
 const money = (n: number | null | undefined) => formatCurrencyBRL(n ?? 0);
 
 type TabKey =
-  "visao" | "dre" | "despesas" | "pagar" | "receber" | "tributos" | "fluxo" | "categorias";
+  | "visao" | "conferencia" | "contas" | "dre" | "despesas" | "pagar" | "receber" | "tributos" | "fluxo" | "categorias";
 
 const TABS: { key: TabKey; label: string }[] = [
   { key: "visao", label: "Visão Geral" },
+  { key: "conferencia", label: "Conferência" },
   { key: "dre", label: "DRE Gerencial" },
   { key: "despesas", label: "Despesas" },
   { key: "pagar", label: "Contas a Pagar" },
   { key: "receber", label: "Contas a Receber" },
   { key: "tributos", label: "Tributos" },
   { key: "fluxo", label: "Fluxo de Caixa" },
+  { key: "contas", label: "Contas Bancárias" },
   { key: "categorias", label: "Categorias" },
 ];
 
@@ -152,6 +157,8 @@ function FinanceiroPage() {
       </div>
 
       {tab === "visao" && <VisaoGeralTab />}
+      {tab === "conferencia" && <ConferenciaTab podeEditar={can("financeiro", "editar")} />}
+      {tab === "contas" && <ContasBancariasTab podeEditar={can("financeiro", "editar")} />}
       {tab === "dre" && <DreTab />}
       {tab === "tributos" && <TributosTab />}
       {tab === "despesas" && <DespesasTab can={can} />}
@@ -277,6 +284,7 @@ function DespesasTab({ can }: { can: ReturnType<typeof useAccess>["can"] }) {
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Despesa | null>(null);
   const [cancelTarget, setCancelTarget] = useState<Despesa | null>(null);
+  const [rapidaOpen, setRapidaOpen] = useState(false);
 
   const despesasQuery = useQuery({
     queryKey: ["financeiro", "despesas", mes, status],
@@ -337,6 +345,11 @@ function DespesasTab({ can }: { can: ReturnType<typeof useAccess>["can"] }) {
           <p className="text-sm text-muted-foreground">
             Total: <strong className="text-foreground">{money(total)}</strong>
           </p>
+          {can("financeiro", "criar") && (
+            <Button size="sm" variant="outline" onClick={() => setRapidaOpen(true)}>
+              Despesa rápida
+            </Button>
+          )}
           {can("financeiro", "criar") && (
             <Button
               size="sm"
@@ -416,6 +429,7 @@ function DespesasTab({ can }: { can: ReturnType<typeof useAccess>["can"] }) {
       </ul>
 
       <DespesaForm open={formOpen} onClose={() => setFormOpen(false)} editing={editing} />
+      <DespesaRapidaDialog open={rapidaOpen} onClose={() => setRapidaOpen(false)} />
       {cancelTarget && (
         <CancelarFinanceiroDialog
           tipo="despesa"

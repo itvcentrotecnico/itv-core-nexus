@@ -19,3 +19,12 @@
 - [x] Implementar endpoint isolado e função SQL de leitura fixa sem alterar usuários existentes
 - [x] Validar acesso autenticado real e bloqueios na prévia — seis recursos 200, escrita 405, fora do escopo 400, sem token 401; títulos sem registros no período consultado
 - [ ] Configurar consumidor HML e disponibilizar versão publicada — requer configuração no projeto Financeiro e publicação
+
+## Módulo Financeiro (plano em .lovable/plan/)
+- [x] Etapa 1 — leitura financeira/folha só com permissão (10 políticas corrigidas, menu/rota protegidos, testes)
+- [x] Etapa 2 — contas bancárias, vínculos e Conferência de recebimentos com trava (dia fechado + conferido)
+- [x] Etapa 3 — Despesa rápida com comprovante privado e OS → custo da OS
+- [ ] Etapa 4 — Contas fixas — aguardando autorização
+- [ ] Etapa 5 — Empréstimos e financiamentos — aguardando autorização
+- [ ] Etapa 6 — Folha Gerencial (inclui comissões de técnicos) — aguardando autorização
+- [ ] Etapa 7 — Hoje no Financeiro — aguardando autorização
