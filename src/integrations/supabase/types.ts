@@ -2295,20 +2295,25 @@ export type Database = {
       }
       contas_receber: {
         Row: {
+          boleto_situacao: string | null
           caixa_lancamento_id: string | null
           cancelado_em: string | null
           cancelado_por: string | null
           cliente: string
           cliente_cnpj_id: string | null
           competencia: string | null
+          conta_bancaria_id: string | null
           created_at: string
           created_by: string | null
+          data_compensacao: string | null
+          data_compensacao_prevista: string | null
           data_emissao: string
           descricao: string
           documento: string | null
           grupo_parcela: string | null
           id: string
           motivo_cancelamento: string | null
+          motivo_nao_compensado: string | null
           nota_fiscal: string | null
           observacao: string | null
           origem: string | null
@@ -2317,28 +2322,38 @@ export type Database = {
           parcela_total: number | null
           renegociado: boolean
           responsavel_id: string
+          resposta_financeiro_em: string | null
+          resposta_financeiro_por: string | null
           status: Database["public"]["Enums"]["conta_receber_status"]
           updated_at: string
           updated_by: string | null
+          valor_creditado: number | null
           valor_original: number
           vencimento: string
+          verificacao_solicitada_em: string | null
+          verificacao_solicitada_por: string | null
         }
         ComputedFields: never
         Insert: {
+          boleto_situacao?: string | null
           caixa_lancamento_id?: string | null
           cancelado_em?: string | null
           cancelado_por?: string | null
           cliente: string
           cliente_cnpj_id?: string | null
           competencia?: string | null
+          conta_bancaria_id?: string | null
           created_at?: string
           created_by?: string | null
+          data_compensacao?: string | null
+          data_compensacao_prevista?: string | null
           data_emissao: string
           descricao: string
           documento?: string | null
           grupo_parcela?: string | null
           id?: string
           motivo_cancelamento?: string | null
+          motivo_nao_compensado?: string | null
           nota_fiscal?: string | null
           observacao?: string | null
           origem?: string | null
@@ -2347,27 +2362,37 @@ export type Database = {
           parcela_total?: number | null
           renegociado?: boolean
           responsavel_id: string
+          resposta_financeiro_em?: string | null
+          resposta_financeiro_por?: string | null
           status?: Database["public"]["Enums"]["conta_receber_status"]
           updated_at?: string
           updated_by?: string | null
+          valor_creditado?: number | null
           valor_original: number
           vencimento: string
+          verificacao_solicitada_em?: string | null
+          verificacao_solicitada_por?: string | null
         }
         Update: {
+          boleto_situacao?: string | null
           caixa_lancamento_id?: string | null
           cancelado_em?: string | null
           cancelado_por?: string | null
           cliente?: string
           cliente_cnpj_id?: string | null
           competencia?: string | null
+          conta_bancaria_id?: string | null
           created_at?: string
           created_by?: string | null
+          data_compensacao?: string | null
+          data_compensacao_prevista?: string | null
           data_emissao?: string
           descricao?: string
           documento?: string | null
           grupo_parcela?: string | null
           id?: string
           motivo_cancelamento?: string | null
+          motivo_nao_compensado?: string | null
           nota_fiscal?: string | null
           observacao?: string | null
           origem?: string | null
@@ -2376,11 +2401,16 @@ export type Database = {
           parcela_total?: number | null
           renegociado?: boolean
           responsavel_id?: string
+          resposta_financeiro_em?: string | null
+          resposta_financeiro_por?: string | null
           status?: Database["public"]["Enums"]["conta_receber_status"]
           updated_at?: string
           updated_by?: string | null
+          valor_creditado?: number | null
           valor_original?: number
           vencimento?: string
+          verificacao_solicitada_em?: string | null
+          verificacao_solicitada_por?: string | null
         }
         Relationships: [
           {
@@ -2402,6 +2432,13 @@ export type Database = {
             columns: ["cliente_cnpj_id"]
             isOneToOne: false
             referencedRelation: "clientes_cnpj"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contas_receber_conta_bancaria_id_fkey"
+            columns: ["conta_bancaria_id"]
+            isOneToOne: false
+            referencedRelation: "contas_bancarias"
             referencedColumns: ["id"]
           },
           {
@@ -6452,6 +6489,22 @@ export type Database = {
           p_observacao?: string
           p_status: string
           p_tipo: string
+        }
+        Returns: Json
+      }
+      boleto_compensacao_painel: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      boleto_compensacao_pedir: { Args: { p_ids: string[] }; Returns: Json }
+      boleto_compensacao_responder: {
+        Args: {
+          p_conta_bancaria_id?: string
+          p_conta_id: string
+          p_data?: string
+          p_motivo?: string
+          p_resultado: string
+          p_valor?: number
         }
         Returns: Json
       }

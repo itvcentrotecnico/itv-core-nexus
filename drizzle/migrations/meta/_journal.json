@@ -183,6 +183,13 @@
       "when": 1796489699602,
       "tag": "0025_harden_expense_nature_security",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796496006264,
+      "tag": "0026_add_boleto_compensation_workflow",
+      "breakpoints": true
     }
   ]
 }

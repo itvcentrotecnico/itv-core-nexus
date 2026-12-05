@@ -30,6 +30,7 @@ import type { ContaFixa } from "@/lib/financeiro";
 import { rpcFinRaw } from "./shared";
 import { FinanceiroEmpty, FinanceiroError, FinanceiroLoading } from "./ui";
 import { useContasBancarias } from "./conferencia-tab";
+import { BoletosCompensacaoCard } from "./boletos-compensacao-card";
 
 const money = (n: number | null | undefined) => formatCurrencyBRL(Number(n ?? 0));
 
@@ -68,7 +69,7 @@ export function useFinanceiroTarefas() {
 
 interface HojeTabProps {
   onConferir: (contaId: string | null, status: StatusConferencia) => void;
-  onPagar: (filtro: "vencidas" | "hoje" | "7dias") => void;
+  onPagar: (natureza: "fixa" | "variavel", filtro: "vencidas" | "hoje" | "7dias") => void;
   onLancarDespesa: () => void;
 }
 
@@ -151,6 +152,7 @@ export function HojeTab({ onConferir, onPagar, onLancarDespesa }: HojeTabProps) 
       </div>
 
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        <BoletosCompensacaoCard />
         <TaskCard
           icon={<ClipboardCheck className="size-5" />}
           titulo="Recebimentos para conferir"
@@ -192,7 +194,8 @@ export function HojeTab({ onConferir, onPagar, onLancarDespesa }: HojeTabProps) 
           valor={somarValores(vencidas, (conta) => Number(conta.saldo))}
           vazio="Nenhuma conta vencida"
           acao="Ver vencidas"
-          onClick={() => onPagar("vencidas")}
+          onClick={() => onPagar("fixa", "vencidas")}
+          acoes={[{ label: "Fixas", onClick: () => onPagar("fixa", "vencidas") }, { label: "Variáveis", onClick: () => onPagar("variavel", "vencidas") }]}
           destaque={vencidas.length > 0 ? "bad" : undefined}
         />
         <TaskCard
@@ -202,7 +205,8 @@ export function HojeTab({ onConferir, onPagar, onLancarDespesa }: HojeTabProps) 
           valor={somarValores(hojePagar, (conta) => Number(conta.saldo))}
           vazio="Nenhuma conta vence hoje"
           acao="Ver contas de hoje"
-          onClick={() => onPagar("hoje")}
+          onClick={() => onPagar("fixa", "hoje")}
+          acoes={[{ label: "Fixas", onClick: () => onPagar("fixa", "hoje") }, { label: "Variáveis", onClick: () => onPagar("variavel", "hoje") }]}
         />
         <TaskCard
           icon={<ReceiptText className="size-5" />}
@@ -211,7 +215,8 @@ export function HojeTab({ onConferir, onPagar, onLancarDespesa }: HojeTabProps) 
           valor={somarValores(proximos7, (conta) => Number(conta.saldo))}
           vazio="Nenhuma conta nos próximos 7 dias"
           acao="Ver próximos 7 dias"
-          onClick={() => onPagar("7dias")}
+          onClick={() => onPagar("fixa", "7dias")}
+          acoes={[{ label: "Fixas", onClick: () => onPagar("fixa", "7dias") }, { label: "Variáveis", onClick: () => onPagar("variavel", "7dias") }]}
         />
         <section className={cn("rounded-xl border bg-card p-4", ontemFechado ? "border-primary/30" : "border-warning/40 bg-warning/5")}>
           <div className="flex items-start gap-3">
@@ -262,6 +267,7 @@ function TaskCard({
   onClick,
   destaque,
   children,
+  acoes,
 }: {
   icon: React.ReactNode;
   titulo: string;
@@ -272,6 +278,7 @@ function TaskCard({
   onClick: () => void;
   destaque?: "bad" | undefined;
   children?: React.ReactNode;
+  acoes?: { label: string; onClick: () => void }[] | undefined;
 }) {
   const emDia = quantidade === 0;
   return (
@@ -285,7 +292,7 @@ function TaskCard({
         </div>
       </div>
       {children}
-      {!emDia && <Button variant="ghost" size="sm" className="mt-3 w-full justify-between" onClick={onClick}>{acao}<ArrowRight className="size-4" /></Button>}
+      {!emDia && (acoes ? <div className="mt-3 grid grid-cols-2 gap-2">{acoes.map((item) => <Button key={item.label} variant="outline" size="sm" onClick={item.onClick}>{item.label}<ArrowRight className="size-4" /></Button>)}</div> : <Button variant="ghost" size="sm" className="mt-3 w-full justify-between" onClick={onClick}>{acao}<ArrowRight className="size-4" /></Button>)}
     </section>
   );
 }

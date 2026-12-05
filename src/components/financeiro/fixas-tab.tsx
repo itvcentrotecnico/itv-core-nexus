@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarPlus, Pencil, Plus, Repeat2 } from "lucide-react";
+import { Archive, CalendarPlus, Pencil, Plus } from "lucide-react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -10,25 +10,29 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { MoneyInput } from "@/components/caixa/money-input";
 import { inputClass, labelClass } from "@/lib/caixa";
 import { formatCurrencyBRL, formatDateOnlyISO, todayManausISO } from "@/lib/format";
-import { monthFromDateISO, type ContaFixa, type ContaPagarSaldo } from "@/lib/financeiro";
+import { monthFromDateISO, type ContaFixa } from "@/lib/financeiro";
 import { totalFixoPrevisto } from "@/lib/financeiro-natureza";
-import { fimDoMesISO } from "@/lib/financeiro-ui";
+import { contaPagarAberta, somarValores, type FiltroPagar } from "@/lib/financeiro-ui";
 import { useContasPagar } from "./hoje-tab";
 import { useContasBancarias } from "./conferencia-tab";
-import { ContaPagarForm } from "./forms";
-import { NaturezaBadge, ReclassificarDialog } from "./natureza";
+import { ContasPagarTab } from "./pagar-tab";
+import { NaturezaBadge } from "./natureza";
 import { rpcFin, useFinanceiroRefs } from "./shared";
 import { FinanceiroEmpty, FinanceiroError, FinanceiroLoading, KpiCard } from "./ui";
 
 const money = (value: number | null | undefined) => formatCurrencyBRL(Number(value ?? 0));
 const competenciaAtual = () => `${monthFromDateISO(todayManausISO())}-01`;
 
-export function FixasTab({ can, onNova }: { can: ReturnType<typeof useAccess>["can"]; onNova: () => void }) {
+export function FixasTab({ can, onNova, filtroInicial = "todas", mes, onMesChange }: {
+  can: ReturnType<typeof useAccess>["can"];
+  onNova: () => void;
+  filtroInicial?: FiltroPagar;
+  mes: string;
+  onMesChange: (mes: string) => void;
+}) {
   const qc = useQueryClient();
-  const [mes, setMes] = useState(monthFromDateISO(todayManausISO()));
+  const hoje = todayManausISO();
   const [editingModel, setEditingModel] = useState<ContaFixa | null>(null);
-  const [editingConta, setEditingConta] = useState<ContaPagarSaldo | null>(null);
-  const [reclass, setReclass] = useState<ContaPagarSaldo | null>(null);
   const [busy, setBusy] = useState(false);
   const modelosQuery = useQuery({
     queryKey: ["financeiro", "contas-fixas"],
@@ -40,9 +44,10 @@ export function FixasTab({ can, onNova }: { can: ReturnType<typeof useAccess>["c
   });
   const contasQuery = useContasPagar();
   const modelos = useMemo(() => modelosQuery.data ?? [], [modelosQuery.data]);
-  const contasMes = (contasQuery.data ?? []).filter((c) => c.conta_fixa_id && c.competencia?.slice(0, 7) === mes);
+  const contasMes = (contasQuery.data ?? []).filter((c) => c.natureza === "fixa" && c.competencia?.slice(0, 7) === mes && c.status !== "cancelado");
+  const abertas = contasMes.filter(contaPagarAberta);
+  const vencidas = abertas.filter((c) => c.vencimento < hoje);
   const totalPrevisto = totalFixoPrevisto(modelos, `${mes}-01`);
-  const ativos = modelos.filter((m) => m.ativa && m.inicio <= fimDoMesISO(mes) && (!m.fim || m.fim >= `${mes}-01`)).length;
 
   async function gerar() {
     setBusy(true);
@@ -53,38 +58,46 @@ export function FixasTab({ can, onNova }: { can: ReturnType<typeof useAccess>["c
     } catch (error) { toast.error((error as Error).message); } finally { setBusy(false); }
   }
 
-  return <div className="space-y-5">
-    <div className="grid gap-3 sm:grid-cols-3">
+  async function encerrar(modelo: ContaFixa) {
+    setBusy(true);
+    try {
+      await rpcFin("fin_conta_fixa_salvar", {
+        p_id: modelo.id, p_descricao: modelo.descricao, p_categoria_id: modelo.categoria_id, p_subcategoria_id: modelo.subcategoria_id,
+        p_centro_custo_id: modelo.centro_custo_id, p_fornecedor_id: modelo.fornecedor_id, p_valor_previsto: modelo.valor_previsto,
+        p_dia_vencimento: modelo.dia_vencimento, p_conta_bancaria_id: modelo.conta_bancaria_id, p_inicio: modelo.inicio,
+        p_fim: modelo.fim ?? hoje, p_ativa: false,
+      });
+      toast.success("Despesa fixa encerrada. As contas já geradas foram preservadas.");
+      await qc.invalidateQueries({ queryKey: ["financeiro"] });
+    } catch (error) { toast.error((error as Error).message); } finally { setBusy(false); }
+  }
+
+  return <div className="space-y-6">
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div><h2 className="font-display text-lg font-bold">Despesas Fixas</h2><p className="text-sm text-muted-foreground">Compromissos mensais gerados pelos modelos cadastrados.</p></div>
+      <div><label className={labelClass} htmlFor="fixas-mes">Competência</label><input id="fixas-mes" type="month" className={inputClass} value={mes} onChange={(e) => onMesChange(e.target.value)} /></div>
+    </div>
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       <KpiCard label="Total fixo mensal previsto" value={money(totalPrevisto)} sub="Modelos ativos nesta competência" />
-      <KpiCard label="Contas fixas ativas" value={String(ativos)} sub="Geração automática todo dia 1" />
-      <div className="rounded-xl border border-border bg-card p-4"><label className="text-xs text-muted-foreground" htmlFor="fixas-mes">Competência</label><input id="fixas-mes" type="month" className={inputClass + " mt-1"} value={mes} onChange={(e) => setMes(e.target.value)} /></div>
+      <KpiCard label="Pago no mês" value={money(somarValores(contasMes, (c) => Number(c.valor_pago)))} tone="good" />
+      <KpiCard label="A pagar no mês" value={money(somarValores(abertas, (c) => Number(c.saldo)))} />
+      <KpiCard label="Vencidas" value={money(somarValores(vencidas, (c) => Number(c.saldo)))} sub={`${vencidas.length} ${vencidas.length === 1 ? "conta" : "contas"}`} tone={vencidas.length > 0 ? "bad" : undefined} />
     </div>
-    <div className="flex flex-wrap justify-end gap-2 pb-20 sm:pb-0">
-      {can("financeiro", "criar") && <Button variant="outline" disabled={busy} onClick={() => void gerar()}><CalendarPlus className="size-4" />{busy ? "Gerando…" : "Gerar contas fixas do mês"}</Button>}
-      {can("financeiro", "criar") && <Button onClick={onNova}><Plus className="size-4" />Nova despesa fixa</Button>}
-    </div>
-    {modelosQuery.isLoading && <FinanceiroLoading linhas={2} />}
-    {modelosQuery.error && <FinanceiroError mensagem={(modelosQuery.error as Error).message} onRetry={() => void modelosQuery.refetch()} />}
-    <section className="space-y-3">
-      <div><h3 className="font-display font-bold">Modelos de despesas fixas</h3><p className="text-sm text-muted-foreground">Encerrar um modelo não apaga as contas já geradas.</p></div>
-      {!modelosQuery.isLoading && modelos.length === 0 && <FinanceiroEmpty titulo="Cadastre sua primeira despesa fixa" descricao="Inclua aluguel, energia, internet, sistemas e outros compromissos mensais com valor previsto." acao={can("financeiro", "criar") ? "Nova despesa fixa" : undefined} onAcao={can("financeiro", "criar") ? onNova : undefined} />}
+
+    <ContasPagarTab can={can} filtroInicial={filtroInicial} natureza="fixa" mes={mes} />
+
+    <section className="space-y-3 border-t border-border pt-5">
+      <div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="font-display text-lg font-bold">Cadastro de fixas</h3><p className="text-sm text-muted-foreground">Encerrar um modelo não apaga as contas já geradas.</p></div><div className="flex flex-wrap gap-2">{can("financeiro", "criar") && <Button variant="outline" disabled={busy} onClick={() => void gerar()}><CalendarPlus className="size-4" />{busy ? "Processando…" : "Gerar contas do mês"}</Button>}{can("financeiro", "criar") && <Button onClick={onNova}><Plus className="size-4" />Nova fixa</Button>}</div></div>
+      {modelosQuery.isLoading && <FinanceiroLoading linhas={2} />}
+      {modelosQuery.error && <FinanceiroError mensagem={(modelosQuery.error as Error).message} onRetry={() => void modelosQuery.refetch()} />}
+      {!modelosQuery.isLoading && modelos.length === 0 && <FinanceiroEmpty titulo="Cadastre sua primeira despesa fixa" descricao="Inclua aluguel, energia, internet, sistemas e outros compromissos mensais com valor previsto." acao={can("financeiro", "criar") ? "Nova fixa" : undefined} onAcao={can("financeiro", "criar") ? onNova : undefined} />}
       <ul className="grid gap-3 lg:grid-cols-2">{modelos.map((m) => <li key={m.id} className="rounded-xl border border-border bg-card p-4">
         <div className="flex items-start justify-between gap-3"><div><p className="font-semibold">{m.descricao}</p><p className="mt-1 text-xs text-muted-foreground">{m.categoria?.nome ?? "Sem categoria"}{m.fornecedor?.nome ? ` · ${m.fornecedor.nome}` : ""}</p></div><NaturezaBadge natureza="fixa" /></div>
-        <div className="mt-3 flex items-end justify-between gap-3"><div><p className="text-right font-display text-xl font-bold tabular-nums">{money(m.valor_previsto)}</p><p className="text-xs text-muted-foreground">Vence todo dia {m.dia_vencimento} · desde {formatDateOnlyISO(m.inicio)}</p></div><Button size="sm" variant="outline" onClick={() => setEditingModel(m)}><Pencil className="size-3.5" />Editar</Button></div>
+        <div className="mt-3 flex items-end justify-between gap-3"><div><p className="text-right font-display text-xl font-bold tabular-nums">{money(m.valor_previsto)}</p><p className="text-xs text-muted-foreground">Vence todo dia {m.dia_vencimento} · desde {formatDateOnlyISO(m.inicio)}</p></div><div className="flex flex-wrap justify-end gap-2"><Button size="sm" variant="outline" onClick={() => setEditingModel(m)}><Pencil className="size-3.5" />Editar</Button>{m.ativa && can("financeiro", "editar") && <Button size="sm" variant="ghost" disabled={busy} onClick={() => void encerrar(m)}><Archive className="size-3.5" />Encerrar</Button>}</div></div>
         {!m.ativa && <p className="mt-2 text-xs text-muted-foreground">Modelo inativo · contas anteriores preservadas{m.fim ? ` · fim ${formatDateOnlyISO(m.fim)}` : ""}</p>}
       </li>)}</ul>
     </section>
-    <section className="space-y-3">
-      <div><h3 className="font-display font-bold">Contas fixas geradas em {mes.split("-").reverse().join("/")}</h3><p className="text-sm text-muted-foreground">Edite o valor real quando a fatura chegar; o previsto fica preservado.</p></div>
-      {!contasQuery.isLoading && contasMes.length === 0 && <FinanceiroEmpty titulo="Nenhuma conta fixa gerada neste mês" descricao="Cadastre os modelos e use o botão de geração mensal." />}
-      <ul className="space-y-2">{contasMes.map((c) => <li key={c.id} className="rounded-xl border border-border bg-card p-4">
-        <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto]"><div><p className="font-semibold">{c.descricao}</p><p className="mt-1 text-xs text-muted-foreground">Vence {formatDateOnlyISO(c.vencimento)} · previsto {money(c.valor_previsto)}</p></div><div className="text-right"><p className="font-display text-lg font-bold tabular-nums">{money(c.valor_original)}</p><p className="text-xs text-muted-foreground">saldo {money(c.saldo)}</p></div></div>
-        <div className="mt-3 flex flex-wrap gap-2"><Button size="sm" variant="outline" onClick={() => setEditingConta(c)}><Pencil className="size-3.5" />Editar valor real</Button>{can("financeiro", "editar") && <Button size="sm" variant="ghost" onClick={() => setReclass(c)}><Repeat2 className="size-3.5" />Reclassificar</Button>}</div>
-      </li>)}</ul>
-    </section>
     <ContaFixaForm open={!!editingModel} editing={editingModel} onClose={() => setEditingModel(null)} />
-    <ContaPagarForm open={!!editingConta} editing={editingConta} onClose={() => setEditingConta(null)} />
-    {reclass && <ReclassificarDialog tipo="conta" id={reclass.id} descricao={reclass.descricao} natureza={reclass.natureza} onClose={() => setReclass(null)} />}
   </div>;
 }
 

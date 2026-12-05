@@ -11,6 +11,7 @@ import logoColor from "@/assets/itv-logo-color.png.asset.json";
 import logoMark from "@/assets/itv-logo-mark.png.asset.json";
 import { BottomNav } from "@/components/layout/bottom-nav";
 import { registrarEventoSeguranca } from "@/lib/seguranca";
+import { useBoletosCompensacao } from "@/components/caixa/boleto-compensacao";
 
 function Brand() {
   return (
@@ -30,6 +31,8 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
     can(moduleKey, "visualizar_propria") ||
     can(moduleKey, "visualizar_todos") ||
     can(moduleKey, "administrar");
+  const boletos = useBoletosCompensacao(podeVer("caixa"));
+  const pedidosBoletos = boletos.data?.totais.para_pedir ?? 0;
 
   return (
     <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-4" aria-label="Navegação principal">
@@ -61,7 +64,8 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
                     )}
                   >
                     <item.icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    {item.label}
+                    <span className="min-w-0 flex-1">{item.label}</span>
+                    {item.moduleKey === "caixa" && pedidosBoletos > 0 && <span className="grid min-w-5 place-items-center rounded-full bg-destructive px-1.5 py-0.5 text-[10px] font-bold text-destructive-foreground" aria-label={`${pedidosBoletos} boletos aguardando pedido`}>{pedidosBoletos}</span>}
                   </Link>
                 </li>
               ))}

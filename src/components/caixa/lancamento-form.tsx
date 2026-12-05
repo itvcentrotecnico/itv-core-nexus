@@ -64,6 +64,7 @@ import {
   validarFaturado,
   type FaturadoEstado,
 } from "@/components/caixa/boletos";
+import { validarDataCompensacao } from "@/lib/boleto-compensacao";
 
 const NONE = "__none__";
 
@@ -77,6 +78,8 @@ interface PagRow {
   /** Origem do recebimento usada para localizar a taxa (ex.: Mercado Pago · Point). */
   adquirente: string;
   canal: string;
+  dataCompensacao: string;
+  documento: string;
 }
 
 let rowKey = 1;
@@ -90,6 +93,8 @@ function emptyRow(formaId = ""): PagRow {
     taxa_valor: null,
     adquirente: "",
     canal: "",
+    dataCompensacao: "",
+    documento: "",
   };
 }
 
@@ -265,6 +270,8 @@ export function LancamentoForm({
           taxa_valor: p.taxa_valor || null,
           adquirente: p.adquirente ?? "",
           canal: p.canal ?? "",
+          dataCompensacao: "",
+          documento: "",
         })),
       );
     } else {
@@ -404,6 +411,10 @@ export function LancamentoForm({
     const formasAtuais = formasQuery.data ?? [];
     for (const r of validas) {
       const forma = formasAtuais.find((f) => f.id === r.forma_pagamento_id);
+      if (!editing && forma?.nome.toLocaleLowerCase("pt-BR") === "boleto") {
+        const erroCompensacao = validarDataCompensacao(r.dataCompensacao, data);
+        if (erroCompensacao) return erroCompensacao;
+      }
       if (forma?.meio_taxa && !r.adquirente) {
         return `Informe a origem do recebimento (maquininha ou link) para o pagamento em ${forma.nome}.`;
       }
@@ -470,6 +481,8 @@ export function LancamentoForm({
           parcelas: Math.max(1, r.parcelas || 1),
           // A taxa oficial é calculada no banco a partir da tabela vigente.
           ...(r.adquirente ? { adquirente: r.adquirente, canal: r.canal } : {}),
+          ...(r.dataCompensacao ? { data_compensacao: r.dataCompensacao } : {}),
+          ...(r.documento.trim() ? { documento: r.documento.trim() } : {}),
         })) as unknown as Json,
 
       p_confirmar_duplicidade: confirmarDuplicidade,
@@ -494,6 +507,7 @@ export function LancamentoForm({
               p_cliente_cnpj_id: faturado.cliente?.id ?? "",
               p_boletos: faturado.boletos.map((b) => ({
                 vencimento: b.vencimento,
+                data_compensacao: b.dataCompensacao,
                 valor: round2(b.valor ?? 0),
                 documento: b.documento.trim(),
               })) as unknown as Json,
@@ -969,11 +983,19 @@ export function LancamentoForm({
                 {(() => {
                   const forma = formas.find((f) => f.id === r.forma_pagamento_id);
                   if (!forma || forma.liquidacao_imediata !== false) return null;
+                  const ehBoleto = forma.nome.toLocaleLowerCase("pt-BR") === "boleto";
                   return (
-                    <p className="mt-2 rounded-md bg-amber-500/10 px-2 py-1.5 text-[11px] text-amber-700">
-                      {forma.nome} não entra como dinheiro recebido hoje: será gerada uma conta a
-                      receber com vencimento em {forma.prazo_liquidacao_dias ?? 0} dia(s).
-                    </p>
+                    <div className="mt-3 space-y-3">
+                      <p className="rounded-md bg-warning/10 px-3 py-2 text-xs text-warning-foreground">
+                        {ehBoleto
+                          ? "Boleto entra no faturamento, mas só conta como dinheiro recebido depois que o Financeiro confirmar a compensação."
+                          : `${forma.nome} não entra como dinheiro recebido hoje: será gerada uma conta a receber com vencimento em ${forma.prazo_liquidacao_dias ?? 0} dia(s).`}
+                      </p>
+                      {ehBoleto && !editing && <div className="grid gap-3 sm:grid-cols-2">
+                        <div><label className="mb-1 block text-xs font-medium text-muted-foreground" htmlFor={`compensacao-${r.key}`}>Data de compensação prevista *</label><input id={`compensacao-${r.key}`} type="date" min={data} value={r.dataCompensacao} onChange={(e) => updateRow(r.key, { dataCompensacao: e.target.value })} className={inputClass} /></div>
+                        <div><label className="mb-1 block text-xs font-medium text-muted-foreground" htmlFor={`documento-${r.key}`}>Nº do documento (opcional)</label><input id={`documento-${r.key}`} value={r.documento} onChange={(e) => updateRow(r.key, { documento: e.target.value })} className={inputClass} placeholder="Nº do boleto" /></div>
+                      </div>}
+                    </div>
                   );
                 })()}
               </div>

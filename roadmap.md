@@ -53,8 +53,14 @@
 - [x] Separar Hoje, Pagar, Lançamentos, + Lançar, Categorias e DRE por natureza
 - [x] Testar duplicidade, auditoria, totais e políticas; 21 testes aprovados, DRE em 1280px e cadastro em 390px verificados sem salvar dados operacionais
 
+## Boletos com compensação e lembrete ao vendedor
+- [x] Estender o fluxo único de contas a receber com data prevista obrigatória, documento e vendedor responsável
+- [x] Adicionar lembretes no Caixa/Dashboard, pedidos ao Financeiro, badge no menu e respostas ao vendedor
+- [x] Confirmar ou recusar no Financeiro com baixa única, recebimento conferido, auditoria e sem dados bancários ao vendedor
+- [x] Validar datas, permissões e idempotência em transações desfeitas; preservar os dois boletos existentes e seus valores
+
 ## Navegação Financeiro — Fixas e Variáveis
-- [ ] Unificar pagamentos e despesas em Despesas Fixas e Despesas Variáveis, removendo Pagar e Lançamentos genéricos
-- [ ] Mover Contas a Receber para seção própria e ajustar + Lançar, badges e atalhos do Hoje
-- [ ] Aplicar Grade/Lista lembrada e completar filtros, pagamentos diretos e em lote
-- [ ] Testar em 390px e 1280px sem alterar regras, dados ou permissões
+- [x] Unificar pagamentos e despesas em Despesas Fixas e Despesas Variáveis, removendo Pagar e Lançamentos genéricos
+- [x] Mover Contas a Receber para seção própria e ajustar + Lançar, badges e atalhos do Hoje
+- [x] Aplicar Grade/Lista lembrada e completar filtros, pagamentos diretos e em lote
+- [x] Testar em 390px e 1280px sem alterar regras, dados ou permissões

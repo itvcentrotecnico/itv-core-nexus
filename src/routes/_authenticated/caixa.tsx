@@ -18,6 +18,7 @@ import { PeriodoPresets } from "@/components/caixa/periodo-presets";
 import { DescontosSection } from "@/components/caixa/descontos";
 import { ReceitaCategorias, RevisaoClassificacao } from "@/components/caixa/receita-categorias";
 import { BoletosSection } from "@/components/caixa/boletos";
+import { BoletoCompensacaoAvisos } from "@/components/caixa/boleto-compensacao";
 import { round2, type CaixaFechamento, type CaixaLancamento } from "@/lib/caixa";
 import { cn } from "@/lib/utils";
 import { useConferenciaActions } from "@/lib/use-conferencia-actions";
@@ -276,6 +277,8 @@ function CaixaPage() {
           </p>
         </div>
       )}
+
+      <BoletoCompensacaoAvisos />
 
       {/* Abas */}
       <div

@@ -29,6 +29,7 @@ import { useAccess } from "@/hooks/use-auth";
 import { GRUPO_RECEITA_LABEL, inputClass, labelClass, round2, type GrupoReceita } from "@/lib/caixa";
 import { cn } from "@/lib/utils";
 import { formatCurrencyBRL, formatDateOnlyISO, todayManausISO } from "@/lib/format";
+import { validarDataCompensacao } from "@/lib/boleto-compensacao";
 
 /* ------------------------------------------------------------------ */
 /* Tipos e utilitários                                                 */
@@ -47,6 +48,7 @@ export interface ClienteCnpj {
 export interface BoletoRow {
   key: number;
   vencimento: string;
+  dataCompensacao: string;
   valor: number | null;
   documento: string;
 }
@@ -61,7 +63,7 @@ export interface FaturadoEstado {
 
 let bKey = 1;
 export function novoBoleto(valor: number | null = null): BoletoRow {
-  return { key: bKey++, vencimento: "", valor, documento: "" };
+  return { key: bKey++, vencimento: "", dataCompensacao: "", valor, documento: "" };
 }
 export function faturadoVazio(): FaturadoEstado {
   return { cliente: null, emissao: todayManausISO(), notaFiscal: "", responsavelId: "", boletos: [novoBoleto()] };
@@ -82,6 +84,8 @@ export function validarFaturado(f: FaturadoEstado, valorFinal: number, dataVenda
   for (const b of f.boletos) {
     if (!b.vencimento) return "Informe o vencimento de todos os boletos.";
     if (b.vencimento < dataVenda) return "O vencimento não pode ser anterior à data da venda.";
+    const erroCompensacao = validarDataCompensacao(b.dataCompensacao, dataVenda);
+    if (erroCompensacao) return erroCompensacao;
     if ((b.valor ?? 0) <= 0) return "Todo boleto deve ter valor maior que zero.";
   }
   const soma = round2(f.boletos.reduce((a, b) => a + (b.valor ?? 0), 0));
@@ -160,8 +164,7 @@ export function FaturadoSection({
   return (
     <div className="mt-4 space-y-4 rounded-lg border border-border bg-secondary/30 p-3 sm:p-4">
       <p className="text-xs text-muted-foreground">
-        O valor entra no faturamento na data da venda, mas <strong>não</strong> entra no dinheiro do caixa. A
-        entrada financeira acontece só ao confirmar o recebimento do boleto.
+        Boleto entra no faturamento, mas só conta como dinheiro recebido depois que o Financeiro confirmar a compensação.
       </p>
 
       {/* Empresa */}
@@ -281,21 +284,33 @@ export function FaturadoSection({
         </div>
         {valor.boletos.map((b, i) => (
           <div key={b.key} className="grid grid-cols-2 gap-2 rounded-md border border-border bg-card p-2 sm:grid-cols-12">
-            <div className="col-span-1 sm:col-span-4">
+            <div className="col-span-1 sm:col-span-3">
               <label className="mb-1 block text-xs font-medium text-muted-foreground">Vencimento *</label>
               <input
                 type="date"
                 aria-label={`Vencimento do boleto ${i + 1}`}
                 value={b.vencimento}
+                min={valor.emissao}
                 onChange={(e) => updateBoleto(b.key, { vencimento: e.target.value })}
                 className={inputClass}
               />
             </div>
             <div className="col-span-1 sm:col-span-3">
+              <label className="mb-1 block text-xs font-medium text-muted-foreground">Compensação prevista *</label>
+              <input
+                type="date"
+                aria-label={`Compensação prevista do boleto ${i + 1}`}
+                value={b.dataCompensacao}
+                min={valor.emissao}
+                onChange={(e) => updateBoleto(b.key, { dataCompensacao: e.target.value })}
+                className={inputClass}
+              />
+            </div>
+            <div className="col-span-1 sm:col-span-2">
               <label className="mb-1 block text-xs font-medium text-muted-foreground">Valor *</label>
               <MoneyInput value={b.valor} onChange={(v) => updateBoleto(b.key, { valor: v })} />
             </div>
-            <div className="col-span-2 flex items-end gap-2 sm:col-span-5">
+            <div className="col-span-1 flex items-end gap-2 sm:col-span-4">
               <div className="flex-1">
                 <label className="mb-1 block text-xs font-medium text-muted-foreground">Nº do boleto</label>
                 <input

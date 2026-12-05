@@ -21,7 +21,7 @@ type Divergir = (modelos: LancamentoConferencia[], itens: ItemConferencia[], mot
 export function ViewToggleConferencia({ view, onChange }: { view: ViewModeConferencia; onChange: (view: ViewModeConferencia) => void }) {
   return (
     <div role="group" aria-label="Visualização" className="flex items-center gap-1 rounded-md border border-border bg-background p-1">
-      {([["lista", "Lista", List], ["blocos", "Blocos", LayoutGrid]] as const).map(([key, label, Icon]) => (
+      {([["lista", "Lista", List], ["blocos", "Grade", LayoutGrid]] as const).map(([key, label, Icon]) => (
         <button key={key} type="button" aria-pressed={view === key} onClick={() => onChange(key)} className={cn("inline-flex min-h-8 items-center gap-1.5 rounded px-2.5 py-1.5 text-xs font-medium transition-colors", view === key ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-secondary hover:text-foreground")}>
           <Icon className="size-3.5" aria-hidden="true" />{label}
         </button>

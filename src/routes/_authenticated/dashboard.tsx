@@ -21,6 +21,7 @@ import { ClipboardCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { ProjecaoMesCard } from "@/components/dashboard/projecao-mes";
 import { ContasReceberCard } from "@/components/caixa/boletos";
+import { BoletoCompensacaoAvisos } from "@/components/caixa/boleto-compensacao";
 import { useAccess } from "@/hooks/use-auth";
 import { round2, type CaixaIndicadores } from "@/lib/caixa";
 import type { CustosIndicadores } from "@/lib/custos";
@@ -466,6 +467,8 @@ function DashboardPage() {
           </div>
         </Link>
       )}
+
+      <BoletoCompensacaoAvisos />
 
       <ProjecaoMesCard />
 
