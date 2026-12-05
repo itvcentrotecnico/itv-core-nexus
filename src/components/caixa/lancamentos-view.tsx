@@ -6,9 +6,8 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
+  CheckCircle2,
   ChevronDown,
-  LayoutGrid,
-  List,
   MoreHorizontal,
   Pencil,
   RotateCcw,
@@ -27,6 +26,16 @@ import { STATUS_LANCAMENTO, round2, inputClass, type CaixaLancamento } from "@/l
 import { cn } from "@/lib/utils";
 import { normNomeCliente, useOrigemMapCaixa } from "@/lib/origens";
 import { formatCurrencyBRL, formatDateTimeITV } from "@/lib/format";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { LancamentosConferencia, ViewToggleConferencia, type ViewModeConferencia } from "@/components/caixa/lancamentos-conferencia";
+import {
+  modeloDoCaixa,
+  type CaixaConferenciaStatus,
+  type ItemConferencia,
+  type LancamentoConferencia,
+} from "@/lib/conferencia-lancamentos";
+import type { StatusConferencia } from "@/lib/financeiro-conferencia";
 
 export type CaixaEntregaResumo = {
   id: string;
@@ -76,16 +85,6 @@ function nomeEntregador(e: CaixaEntregaResumo): string {
 
 function entregasAtivas(l: LancamentoComEntrega): CaixaEntregaResumo[] {
   return (l.entregas ?? []).filter((e) => e.status !== "cancelada");
-}
-
-function pagamentosResumo(l: CaixaLancamento): string {
-  return (l.pagamentos ?? [])
-    .map((p) => {
-      const parc = p.parcelas > 1 ? ` ${p.parcelas}x` : "";
-      const origem = p.adquirente ? ` (${p.adquirente}${p.canal ? ` · ${p.canal}` : ""})` : "";
-      return `${p.forma?.nome ?? "?"}${parc}${origem} ${formatCurrencyBRL(p.valor)}`;
-    })
-    .join(" · ");
 }
 
 /** Detalhe da taxa aplicada em cada pagamento (retrato gravado no lançamento). */
@@ -141,6 +140,10 @@ interface Props {
   onEdit: (l: CaixaLancamento) => void;
   onCancel: (l: CaixaLancamento) => void;
   onEstornar: (l: CaixaLancamento) => void;
+  conferencias: CaixaConferenciaStatus[];
+  podeConferir: boolean;
+  onConfirmarConferencia: (modelos: LancamentoConferencia[]) => Promise<boolean>;
+  onDivergenteConferencia: (modelos: LancamentoConferencia[], itens: ItemConferencia[], motivo: string) => Promise<boolean>;
 }
 
 export function LancamentosView({
@@ -155,6 +158,10 @@ export function LancamentosView({
   onEdit,
   onCancel,
   onEstornar,
+  conferencias,
+  podeConferir,
+  onConfirmarConferencia,
+  onDivergenteConferencia,
 }: Props) {
   const [view, setView] = useState<ViewMode>("lista");
   const [filtros, setFiltros] = useState<CaixaFiltros>(FILTROS_INICIAIS);
@@ -162,6 +169,10 @@ export function LancamentosView({
   const [page, setPage] = useState(1);
   const [formaAberta, setFormaAberta] = useState<string | null>(null);
   const [maisFiltros, setMaisFiltros] = useState(false);
+  const [conferenciaFiltro, setConferenciaFiltro] = useState<"todas" | StatusConferencia>("todas");
+  const [selecionados, setSelecionados] = useState<Set<string>>(new Set());
+  const [confirmacaoLote, setConfirmacaoLote] = useState(false);
+  const [salvandoLote, setSalvandoLote] = useState(false);
   const origemMap = useOrigemMapCaixa();
   const opcoesOrigem = useMemo(() => {
     const set = new Set<string>();
@@ -174,14 +185,22 @@ export function LancamentosView({
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const saved = window.localStorage.getItem(VIEW_KEY);
-    if (saved === "lista" || saved === "blocos") setView(saved);
-    else if (window.matchMedia("(max-width: 767px)").matches) setView("blocos");
+    try {
+      const saved = window.localStorage.getItem(VIEW_KEY);
+      if (saved === "lista" || saved === "blocos") setView(saved);
+      else if (window.matchMedia("(max-width: 767px)").matches) setView("blocos");
+    } catch {
+      // Navegadores com armazenamento bloqueado mantêm a visualização padrão.
+    }
   }, []);
 
-  const setViewMode = (v: ViewMode) => {
+  const setViewMode = (v: ViewModeConferencia) => {
     setView(v);
-    if (typeof window !== "undefined") window.localStorage.setItem(VIEW_KEY, v);
+    try {
+      if (typeof window !== "undefined") window.localStorage.setItem(VIEW_KEY, v);
+    } catch {
+      // A preferência é opcional; o Caixa continua utilizável sem localStorage.
+    }
   };
 
   const set = <K extends keyof CaixaFiltros>(k: K, v: CaixaFiltros[K]) => {
@@ -210,6 +229,11 @@ export function LancamentosView({
     };
   }, [lancamentos]);
 
+  const conferenciaMap = useMemo(
+    () => new Map(conferencias.map((conferencia) => [conferencia.lancamento_id, conferencia])),
+    [conferencias],
+  );
+
   /* Filtragem — os dois modos usam exatamente os mesmos filtros */
   const filtrados = useMemo(() => {
     const busca = filtros.busca.trim().toLowerCase();
@@ -231,6 +255,7 @@ export function LancamentosView({
       if (filtros.tecnico && l.tecnico?.full_name !== filtros.tecnico) return false;
       if (filtros.responsavel && l.responsavel?.full_name !== filtros.responsavel) return false;
       if (filtros.status && l.status !== filtros.status) return false;
+      if (conferenciaFiltro !== "todas" && (conferenciaMap.get(l.id)?.status ?? "pendente") !== conferenciaFiltro) return false;
       if (filtros.forma && !(l.pagamentos ?? []).some((p) => p.forma?.nome === filtros.forma))
         return false;
       const ents = entregasAtivas(l);
@@ -261,7 +286,7 @@ export function LancamentosView({
         menor: (a, b) => a.valor_final - b.valor_final,
       };
     return [...lista].sort(cmp[ordem]);
-  }, [lancamentos, filtros, ordem, origemMap]);
+  }, [lancamentos, filtros, ordem, origemMap, conferenciaFiltro, conferenciaMap]);
 
   /* Resumo financeiro — sobre TODOS os registros filtrados, não só a página */
   const resumo = useMemo(() => {
@@ -322,7 +347,31 @@ export function LancamentosView({
 
   const totalPages = Math.max(1, Math.ceil(filtrados.length / PAGE_SIZE));
   const pageSafe = Math.min(page, totalPages);
-  const visiveis = filtrados.slice((pageSafe - 1) * PAGE_SIZE, pageSafe * PAGE_SIZE);
+  const lancamentoPorId = useMemo(() => new Map(lancamentos.map((lancamento) => [lancamento.id, lancamento])), [lancamentos]);
+  const modelosFiltrados = useMemo(
+    () => filtrados.map((lancamento) => modeloDoCaixa(lancamento, conferenciaMap.get(lancamento.id))),
+    [filtrados, conferenciaMap],
+  );
+  const modelosVisiveis = modelosFiltrados.slice((pageSafe - 1) * PAGE_SIZE, pageSafe * PAGE_SIZE);
+  const modelosSelecionados = modelosFiltrados.filter((modelo) => selecionados.has(modelo.id));
+  const totalSelecionado = round2(modelosSelecionados.reduce((total, modelo) => total + modelo.valorPago, 0));
+
+  useEffect(() => {
+    setSelecionados((atual) => {
+      const validos = new Set(modelosFiltrados.filter((modelo) => modelo.ativo && modelo.status !== "conferido").map((modelo) => modelo.id));
+      const novo = new Set([...atual].filter((id) => validos.has(id)));
+      return novo.size === atual.size ? atual : novo;
+    });
+  }, [modelosFiltrados]);
+
+  const alternarSelecao = (modelo: LancamentoConferencia) => {
+    setSelecionados((atual) => {
+      const novo = new Set(atual);
+      if (novo.has(modelo.id)) novo.delete(modelo.id);
+      else novo.add(modelo.id);
+      return novo;
+    });
+  };
 
   const acoes = (l: CaixaLancamento) => {
     const ativo = l.status === "ativo";
@@ -504,40 +553,7 @@ export function LancamentosView({
             />
           </div>
 
-          <div
-            role="group"
-            aria-label="Visualização"
-            className="flex items-center gap-1 rounded-md border border-border bg-background p-1"
-          >
-            <button
-              type="button"
-              aria-pressed={view === "lista"}
-              onClick={() => setViewMode("lista")}
-              className={cn(
-                "inline-flex items-center gap-1.5 rounded px-2.5 py-1.5 text-xs font-medium transition-colors",
-                view === "lista"
-                  ? "bg-primary text-primary-foreground"
-                  : "text-muted-foreground hover:bg-secondary hover:text-foreground",
-              )}
-            >
-              <List className="h-3.5 w-3.5" aria-hidden="true" />
-              Lista
-            </button>
-            <button
-              type="button"
-              aria-pressed={view === "blocos"}
-              onClick={() => setViewMode("blocos")}
-              className={cn(
-                "inline-flex items-center gap-1.5 rounded px-2.5 py-1.5 text-xs font-medium transition-colors",
-                view === "blocos"
-                  ? "bg-primary text-primary-foreground"
-                  : "text-muted-foreground hover:bg-secondary hover:text-foreground",
-              )}
-            >
-              <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
-              Blocos
-            </button>
-          </div>
+          <ViewToggleConferencia view={view} onChange={setViewMode} />
 
           <button
             type="button"
@@ -626,6 +642,19 @@ export function LancamentosView({
               options={opcoes.formas}
             />
             <label className="text-xs font-medium text-muted-foreground">
+              Conferência
+              <select
+                value={conferenciaFiltro}
+                onChange={(e) => { setConferenciaFiltro(e.target.value as typeof conferenciaFiltro); setPage(1); }}
+                className={cn(inputClass, "mt-1")}
+              >
+                <option value="todas">Todas</option>
+                <option value="pendente">Pendentes</option>
+                <option value="conferido">Conferidos</option>
+                <option value="divergente">Divergentes</option>
+              </select>
+            </label>
+            <label className="text-xs font-medium text-muted-foreground">
               Status
               <select
                 value={filtros.status}
@@ -670,6 +699,7 @@ export function LancamentosView({
                 type="button"
                 onClick={() => {
                   setFiltros(FILTROS_INICIAIS);
+                  setConferenciaFiltro("todas");
                   setOrdem("recentes");
                   setPage(1);
                 }}
@@ -681,6 +711,16 @@ export function LancamentosView({
           </div>
         )}
       </div>
+
+      {podeConferir && modelosSelecionados.length > 0 && (
+        <div className="flex flex-col gap-3 rounded-xl border border-primary/30 bg-primary/5 p-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm"><strong>{modelosSelecionados.length}</strong> selecionados · <strong>{formatCurrencyBRL(totalSelecionado)}</strong></p>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <Button variant="ghost" size="sm" className="w-full sm:w-auto" onClick={() => setSelecionados(new Set())}>Limpar seleção</Button>
+            <Button size="sm" className="h-auto min-h-9 w-full whitespace-normal text-center sm:w-auto" onClick={() => setConfirmacaoLote(true)}><CheckCircle2 className="size-4 shrink-0" />Confirmar selecionados (Tudo certo)</Button>
+          </div>
+        </div>
+      )}
 
       {/* Conteúdo */}
       {loading ? (
@@ -695,10 +735,24 @@ export function LancamentosView({
             Ajuste o período, a busca ou os filtros aplicados.
           </p>
         </div>
-      ) : view === "lista" ? (
-        <ListaView lancamentos={visiveis} acoes={acoes} />
       ) : (
-        <BlocosView lancamentos={visiveis} acoes={acoes} />
+        <LancamentosConferencia
+          view={view}
+          modelos={modelosVisiveis}
+          podeConferir={podeConferir}
+          onConfirmar={onConfirmarConferencia}
+          onDivergente={onDivergenteConferencia}
+          acoes={(modelo) => {
+            const lancamento = lancamentoPorId.get(modelo.id);
+            return lancamento ? acoes(lancamento) : null;
+          }}
+          detalhes={(modelo) => {
+            const lancamento = lancamentoPorId.get(modelo.id);
+            return lancamento ? <DetalhesCaixa lancamento={lancamento} /> : null;
+          }}
+          selecionados={podeConferir ? selecionados : undefined}
+          onSelecionar={podeConferir ? alternarSelecao : undefined}
+        />
       )}
 
       {/* Paginação */}
@@ -728,6 +782,28 @@ export function LancamentosView({
           </div>
         </div>
       )}
+
+      <Dialog open={confirmacaoLote} onOpenChange={setConfirmacaoLote}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Confirmar lançamentos selecionados</DialogTitle>
+            <DialogDescription>OS, valor e método serão marcados como verificados em todos os pagamentos.</DialogDescription>
+          </DialogHeader>
+          <div className="rounded-lg bg-secondary p-4 text-center">
+            <p className="text-sm text-muted-foreground">{modelosSelecionados.length} {modelosSelecionados.length === 1 ? "lançamento" : "lançamentos"}</p>
+            <p className="mt-1 font-display text-2xl font-bold tabular-nums">{formatCurrencyBRL(totalSelecionado)}</p>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setConfirmacaoLote(false)}>Voltar</Button>
+            <Button disabled={salvandoLote} onClick={() => {
+              setSalvandoLote(true);
+              void onConfirmarConferencia(modelosSelecionados).then((ok) => {
+                if (ok) { setSelecionados(new Set()); setConfirmacaoLote(false); }
+              }).finally(() => setSalvandoLote(false));
+            }}><CheckCircle2 className="size-4" />Tudo certo, confirmar</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
@@ -762,193 +838,24 @@ function SelectFiltro({
   );
 }
 
-type AcoesRender = (l: CaixaLancamento) => React.ReactNode;
-
-function ListaView({
-  lancamentos,
-  acoes,
-}: {
-  lancamentos: LancamentoComEntrega[];
-  acoes: AcoesRender;
-}) {
-  return (
-    <div className="overflow-x-auto rounded-xl border border-border bg-card">
-      <table className="w-full min-w-[1180px] text-sm">
-        <thead>
-          <tr className="border-b border-border text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            <th className="px-3 py-3">Data/Hora</th>
-            <th className="px-3 py-3">OS</th>
-            <th className="px-3 py-3">Cliente</th>
-            <th className="px-3 py-3">Tipo</th>
-            <th className="px-3 py-3">Descrição</th>
-            <th className="px-3 py-3">Técnico</th>
-            <th className="px-3 py-3 text-right">Bruto</th>
-            <th className="px-3 py-3 text-right">Desc.</th>
-            <th className="px-3 py-3 text-right">Final</th>
-            <th className="px-3 py-3">Pagamento</th>
-            <th className="px-3 py-3 text-right">Taxas</th>
-            <th className="px-3 py-3 text-right">Líquida</th>
-            <th className="px-3 py-3">Entrega</th>
-            <th className="px-3 py-3">Responsável</th>
-            <th className="px-3 py-3">Status</th>
-            <th className="px-3 py-3" aria-label="Ações" />
-          </tr>
-        </thead>
-        <tbody>
-          {lancamentos.map((l) => {
-            const ents = entregasAtivas(l);
-            return (
-              <tr key={l.id} className="border-b border-border last:border-0 hover:bg-secondary/40">
-                <td className="whitespace-nowrap px-3 py-3 text-xs text-muted-foreground">
-                  {formatDateTimeITV(l.created_at)}
-                </td>
-                <td className="px-3 py-3 font-medium text-foreground">{l.os ?? "—"}</td>
-                <td className="max-w-40 truncate px-3 py-3 text-foreground">{l.cliente ?? "—"}</td>
-                <td className="px-3 py-3 text-muted-foreground">{l.tipo?.nome ?? "—"}</td>
-                <td className="max-w-48 truncate px-3 py-3 text-xs text-muted-foreground">
-                  {l.descricao ?? "—"}
-                </td>
-                <td className="px-3 py-3 text-muted-foreground">{l.tecnico?.full_name ?? "—"}</td>
-                <td className="px-3 py-3 text-right text-muted-foreground">
-                  {formatCurrencyBRL(l.valor_bruto)}
-                </td>
-                <td className="px-3 py-3 text-right text-muted-foreground">
-                  {formatCurrencyBRL(l.desconto)}
-                </td>
-                <td
-                  className={cn(
-                    "px-3 py-3 text-right font-semibold",
-                    l.status === "ativo" ? "text-foreground" : "text-muted-foreground line-through",
-                  )}
-                >
-                  {formatCurrencyBRL(l.valor_final)}
-                </td>
-                <td className="max-w-52 px-3 py-3 text-xs text-muted-foreground">
-                  {pagamentosResumo(l) || "—"}
-                </td>
-                <td className="px-3 py-3 text-right text-muted-foreground">
-                  {formatCurrencyBRL(l.taxas_total)}
-                </td>
-                <td className="px-3 py-3 text-right text-foreground">
-                  {formatCurrencyBRL(l.receita_liquida)}
-                </td>
-                <td className="px-3 py-3 text-xs text-muted-foreground">
-                  {ents.length === 0
-                    ? "—"
-                    : ents
-                        .map(
-                          (e) => `${nomeEntregador(e)} ${formatCurrencyBRL(Number(e.valor ?? 0))}`,
-                        )
-                        .join(" · ")}
-                </td>
-                <td className="px-3 py-3 text-muted-foreground">
-                  {l.responsavel?.full_name ?? "—"}
-                </td>
-                <td className="px-3 py-3">
-                  <StatusBadge status={l.status} duplicidade={l.alerta_duplicidade} />
-                  {l.motivo_cancelamento && (
-                    <p className="mt-0.5 max-w-40 text-[11px] text-destructive">
-                      {l.motivo_cancelamento}
-                    </p>
-                  )}
-                </td>
-                <td className="px-3 py-3 text-right">{acoes(l)}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-function BlocosView({
-  lancamentos,
-  acoes,
-}: {
-  lancamentos: LancamentoComEntrega[];
-  acoes: AcoesRender;
-}) {
-  return (
-    <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-      {lancamentos.map((l) => (
-        <BlocoCard key={l.id} lancamento={l} acoes={acoes} />
-      ))}
-    </ul>
-  );
-}
-
-function BlocoCard({
-  lancamento: l,
-  acoes,
-}: {
-  lancamento: LancamentoComEntrega;
-  acoes: AcoesRender;
-}) {
-  const [aberto, setAberto] = useState(false);
+function DetalhesCaixa({ lancamento: l }: { lancamento: LancamentoComEntrega }) {
   const ents = entregasAtivas(l);
   return (
-    <li className="flex flex-col rounded-xl border border-border bg-card p-4">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="font-display text-sm font-bold text-foreground">
-            {l.os ? `OS ${l.os}` : "Sem OS"}
-          </p>
-          <p className="truncate text-sm text-muted-foreground">{l.cliente ?? "—"}</p>
-        </div>
-        {acoes(l)}
-      </div>
-
-      <p
-        className={cn(
-          "mt-3 font-display text-xl font-bold",
-          l.status === "ativo" ? "text-foreground" : "text-muted-foreground line-through",
-        )}
-      >
-        {formatCurrencyBRL(l.valor_final)}
-      </p>
-      <p className="mt-1 text-xs text-muted-foreground">{pagamentosResumo(l) || "Sem pagamento"}</p>
-
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        <StatusBadge status={l.status} duplicidade={l.alerta_duplicidade} />
-        {ents.length > 0 && (
-          <span className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-medium text-foreground">
-            Entrega: {ents.map((e) => nomeEntregador(e)).join(", ")} —{" "}
-            {formatCurrencyBRL(ents.reduce((a, e) => a + Number(e.valor ?? 0), 0))}
-          </span>
-        )}
-      </div>
-
-      <button
-        type="button"
-        onClick={() => setAberto((v) => !v)}
-        aria-expanded={aberto}
-        className="mt-3 inline-flex items-center gap-1 self-start text-xs font-medium text-primary hover:underline"
-      >
-        {aberto ? "Ocultar detalhes" : "Ver detalhes"}
-        <ChevronDown
-          className={cn("h-3.5 w-3.5 transition-transform", aberto && "rotate-180")}
-          aria-hidden="true"
-        />
-      </button>
-
-      {aberto && (
-        <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5 border-t border-border pt-3 text-xs">
-          <Detalhe termo="Data/Hora" valor={formatDateTimeITV(l.created_at)} />
-          <Detalhe termo="Tipo de receita" valor={l.tipo?.nome ?? "—"} />
-          <Detalhe termo="Técnico" valor={l.tecnico?.full_name ?? "—"} />
-          <Detalhe termo="Responsável" valor={l.responsavel?.full_name ?? "—"} />
-          <Detalhe termo="Valor bruto" valor={formatCurrencyBRL(l.valor_bruto)} />
-          <Detalhe termo="Desconto" valor={formatCurrencyBRL(l.desconto)} />
-          <Detalhe termo="Taxas" valor={formatCurrencyBRL(l.taxas_total)} />
-          {taxasDetalhe(l) && <Detalhe termo="Taxa de recebimento" valor={taxasDetalhe(l)} />}
-
-          <Detalhe termo="Receita líquida" valor={formatCurrencyBRL(l.receita_liquida)} />
-          {l.descricao && <Detalhe termo="Descrição" valor={l.descricao} />}
-          {l.motivo_cancelamento && <Detalhe termo="Motivo" valor={l.motivo_cancelamento} />}
-        </dl>
-      )}
-    </li>
+    <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
+      <Detalhe termo="Data/Hora" valor={formatDateTimeITV(l.created_at)} />
+      <Detalhe termo="Tipo de receita" valor={l.tipo?.nome ?? "—"} />
+      <Detalhe termo="Técnico" valor={l.tecnico?.full_name ?? "—"} />
+      <Detalhe termo="Responsável" valor={l.responsavel?.full_name ?? "—"} />
+      <Detalhe termo="Valor bruto" valor={formatCurrencyBRL(l.valor_bruto)} />
+      <Detalhe termo="Desconto" valor={formatCurrencyBRL(l.desconto)} />
+      <Detalhe termo="Taxas" valor={formatCurrencyBRL(l.taxas_total)} />
+      {taxasDetalhe(l) && <Detalhe termo="Taxa de recebimento" valor={taxasDetalhe(l)} />}
+      <Detalhe termo="Receita líquida" valor={formatCurrencyBRL(l.receita_liquida)} />
+      {l.descricao && <Detalhe termo="Descrição" valor={l.descricao} />}
+      {l.motivo_cancelamento && <Detalhe termo="Motivo" valor={l.motivo_cancelamento} />}
+      {ents.length > 0 && <Detalhe termo="Entrega" valor={ents.map((e) => nomeEntregador(e)).join(", ")} />}
+      <div className="col-span-2 mt-1"><StatusBadge status={l.status} duplicidade={l.alerta_duplicidade} /></div>
+    </dl>
   );
 }
 

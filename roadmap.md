@@ -27,6 +27,13 @@
 - [x] Reorganizar pagamentos, lançamentos, formulários e estados de carregamento/erro
 - [x] Testar interface e fluxos em 390px e 1280px, sem alterar regras ou dados existentes; 19 testes aprovados
 
+## Conferência unificada Caixa + Financeiro
+- [x] Padronizar Grade/Lista com OS, cliente, valor, método e selo, lembrando a escolha e filtrando por conferência
+- [x] Adicionar itens OS/Valor/Método, confirmação individual e em lote, divergência e Desfazer
+- [x] Compartilhar o mesmo componente no Caixa e em Financeiro → Conferir, preservando contas e detalhe bancário
+- [x] Aplicar migração mínima e leitura segura de selos para usuários do Caixa sem dados bancários
+- [x] Testar regras e sincronização sem usuários reais; validar em 390px e 1280px sem salvar dados operacionais
+
 ## Módulo Financeiro (plano em .lovable/plan/)
 - [x] Etapa 1 — leitura financeira/folha só com permissão (10 políticas corrigidas, menu/rota protegidos, testes)
 - [x] Etapa 2 — contas bancárias, vínculos e Conferência de recebimentos com trava (dia fechado + conferido)

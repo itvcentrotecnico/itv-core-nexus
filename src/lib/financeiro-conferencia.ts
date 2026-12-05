@@ -15,6 +15,8 @@ export interface ConferenciaItem {
   taxa_percentual: number; liquido_previsto: number; data_prevista_credito: string; conta_id: string | null;
   conta: string | null; status: StatusConferencia; valor_liquido_real: number | null; data_credito: string | null;
   motivo: string | null; diferenca: number | null; conferido_em: string | null; conferido_por: string | null;
+  itens_conferidos: ("os" | "valor" | "metodo")[] | null;
+  itens_divergentes: ("os" | "valor" | "metodo")[] | null;
   eh_dinheiro: boolean | null; dia_fechado: boolean;
 }
 

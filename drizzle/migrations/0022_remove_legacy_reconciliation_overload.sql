@@ -1,0 +1,1 @@
+DROP FUNCTION public.fin_conferir(uuid[], text, numeric, date, text);

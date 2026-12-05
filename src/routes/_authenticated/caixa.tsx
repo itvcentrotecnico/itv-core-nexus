@@ -20,6 +20,8 @@ import { ReceitaCategorias, RevisaoClassificacao } from "@/components/caixa/rece
 import { BoletosSection } from "@/components/caixa/boletos";
 import { round2, type CaixaFechamento, type CaixaLancamento } from "@/lib/caixa";
 import { cn } from "@/lib/utils";
+import { useConferenciaActions } from "@/lib/use-conferencia-actions";
+import type { CaixaConferenciaStatus } from "@/lib/conferencia-lancamentos";
 import {
   formatCurrencyBRL,
   formatDateOnlyISO,
@@ -45,6 +47,7 @@ export const Route = createFileRoute("/_authenticated/caixa")({
 function CaixaPage() {
   const { can, isLoading: accessLoading } = useAccess();
   const queryClient = useQueryClient();
+  const { confirmar: confirmarConferencia, divergir: divergirConferencia } = useConferenciaActions();
 
   const [date, setDate] = useState(todayManausISO());
   const [periodo, setPeriodo] = useState({ inicio: todayManausISO(), fim: todayManausISO() });
@@ -77,6 +80,7 @@ function CaixaPage() {
   const podeReabrir = can("caixa", "reabrir");
   const podeAdministrar = can("caixa", "administrar");
   const podeVerFinanceiro = podeAdministrar || can("financeiro", "visualizar");
+  const podeConferir = can("financeiro", "visualizar") && can("financeiro", "editar");
 
   const lancamentosQuery = useQuery({
     queryKey: ["caixa", "lancamentos", periodo.inicio, periodo.fim],
@@ -93,6 +97,19 @@ function CaixaPage() {
         .limit(2000);
       if (error) throw error;
       return data as unknown as LancamentoComEntrega[];
+    },
+  });
+
+  const conferenciasQuery = useQuery({
+    queryKey: ["caixa", "conferencia-status", periodo.inicio, periodo.fim],
+    enabled: podeVer,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("caixa_conferencia_status", {
+        p_from: periodo.inicio,
+        p_to: periodo.fim,
+      });
+      if (error) throw error;
+      return (data ?? []) as unknown as CaixaConferenciaStatus[];
     },
   });
 
@@ -295,9 +312,14 @@ function CaixaPage() {
       {tab === "lancamentos" && (
         <div className="space-y-3">
           <PeriodoPresets periodo={periodo} onChange={setPeriodo} />
+          {conferenciasQuery.error && (
+            <div className="rounded-lg border border-warning/30 bg-warning/5 p-3 text-sm text-warning-foreground">
+              Não foi possível atualizar os selos de conferência. <button type="button" className="font-semibold underline" onClick={() => void conferenciasQuery.refetch()}>Tentar de novo</button>
+            </div>
+          )}
           <LancamentosView
             lancamentos={lancamentos}
-            loading={lancamentosQuery.isLoading}
+            loading={lancamentosQuery.isLoading || conferenciasQuery.isLoading}
             diaBloqueado={diaBloqueado}
             podeEditar={podeEditar}
             podeCancelar={podeCancelar}
@@ -310,6 +332,10 @@ function CaixaPage() {
             }}
             onCancel={setCancelTarget}
             onEstornar={setEstornoTarget}
+            conferencias={conferenciasQuery.data ?? []}
+            podeConferir={podeConferir}
+            onConfirmarConferencia={confirmarConferencia}
+            onDivergenteConferencia={divergirConferencia}
           />
         </div>
       )}

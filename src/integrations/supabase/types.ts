@@ -5037,6 +5037,8 @@ export type Database = {
           conta_bancaria_id: string | null
           data_credito: string | null
           id: string
+          itens_conferidos: string[] | null
+          itens_divergentes: string[] | null
           motivo: string | null
           status: string
           valor_liquido_real: number | null
@@ -5049,6 +5051,8 @@ export type Database = {
           conta_bancaria_id?: string | null
           data_credito?: string | null
           id?: string
+          itens_conferidos?: string[] | null
+          itens_divergentes?: string[] | null
           motivo?: string | null
           status?: string
           valor_liquido_real?: number | null
@@ -5060,6 +5064,8 @@ export type Database = {
           conta_bancaria_id?: string | null
           data_credito?: string | null
           id?: string
+          itens_conferidos?: string[] | null
+          itens_divergentes?: string[] | null
           motivo?: string | null
           status?: string
           valor_liquido_real?: number | null
@@ -6320,6 +6326,10 @@ export type Database = {
         }
         Returns: Json
       }
+      caixa_conferencia_status: {
+        Args: { p_from: string; p_to: string }
+        Returns: Json
+      }
       caixa_desempenho: {
         Args: { p_meses?: number; p_ref?: string }
         Returns: Json
@@ -7149,6 +7159,8 @@ export type Database = {
         Args: {
           p_data_credito?: string
           p_ids: string[]
+          p_itens_conferidos?: string[]
+          p_itens_divergentes?: string[]
           p_motivo?: string
           p_status: string
           p_valor_liquido?: number

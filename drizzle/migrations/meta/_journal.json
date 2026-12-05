@@ -141,6 +141,27 @@
       "when": 1796485593360,
       "tag": "0019_tipos_custo_leitura_financeiro",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796488396791,
+      "tag": "0020_add_reconciliation_items_and_safe_cash_status",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796488454473,
+      "tag": "0021_validate_three_reconciliation_items",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796488664235,
+      "tag": "0022_remove_legacy_reconciliation_overload",
+      "breakpoints": true
     }
   ]
 }
