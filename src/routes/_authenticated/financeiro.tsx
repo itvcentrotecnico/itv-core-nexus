@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   Home,
   Plus,
+  Repeat2,
   ReceiptText,
   Settings,
   WalletCards,
@@ -37,6 +38,7 @@ import { ContasPagarTab } from "@/components/financeiro/pagar-tab";
 import { ContasReceberTab, DespesasTab } from "@/components/financeiro/lancamentos-tab";
 import { FluxoTab, VisaoGeralTab } from "@/components/financeiro/relatorios-tab";
 import { ContaPagarForm, ContaReceberForm } from "@/components/financeiro/forms";
+import { ContaFixaForm, FixasTab } from "@/components/financeiro/fixas-tab";
 
 export const Route = createFileRoute("/_authenticated/financeiro")({
   head: () => ({
@@ -54,7 +56,7 @@ export const Route = createFileRoute("/_authenticated/financeiro")({
 
 type Section = "hoje" | "conferir" | "pagar" | "lancamentos" | "relatorios" | "configuracoes";
 type ReportTab = "visao" | "dre" | "fluxo" | "tributos";
-type LaunchTab = "despesas" | "receber";
+type LaunchTab = "variaveis" | "fixas" | "receber";
 type ConfigTab = "contas" | "categorias";
 
 const SECTIONS: { key: Exclude<Section, "configuracoes">; label: string; mobileLabel: string; icon: typeof Home }[] = [
@@ -70,11 +72,12 @@ function FinanceiroPage() {
   const hoje = todayManausISO();
   const [section, setSection] = useState<Section>("hoje");
   const [reportTab, setReportTab] = useState<ReportTab>("visao");
-  const [launchTab, setLaunchTab] = useState<LaunchTab>("despesas");
+  const [launchTab, setLaunchTab] = useState<LaunchTab>("variaveis");
   const [configTab, setConfigTab] = useState<ConfigTab>("contas");
   const [despesaRapidaOpen, setDespesaRapidaOpen] = useState(false);
   const [novaContaPagarOpen, setNovaContaPagarOpen] = useState(false);
   const [novaContaReceberOpen, setNovaContaReceberOpen] = useState(false);
+  const [novaContaFixaOpen, setNovaContaFixaOpen] = useState(false);
   const [conferenciaAtalho, setConferenciaAtalho] = useState<ConferenciaAtalho>({ contaId: null, status: "pendente", periodo: "padrao" });
   const [pagarFiltro, setPagarFiltro] = useState<FiltroPagar>("prioridade");
   const { conferencias, pagar } = useFinanceiroTarefas();
@@ -91,10 +94,11 @@ function FinanceiroPage() {
     setPagarFiltro(filtro);
     setSection("pagar");
   };
-  const abrirLancamento = (tipo: "despesa" | "pagar" | "receber") => {
+  const abrirLancamento = (tipo: "despesa" | "pagar" | "receber" | "fixa") => {
     if (tipo === "despesa") setDespesaRapidaOpen(true);
     if (tipo === "pagar") setNovaContaPagarOpen(true);
     if (tipo === "receber") setNovaContaReceberOpen(true);
+    if (tipo === "fixa") setNovaContaFixaOpen(true);
   };
 
   return (
@@ -128,8 +132,10 @@ function FinanceiroPage() {
       {section === "pagar" && <ContasPagarTab can={can} filtroInicial={pagarFiltro} onNova={() => setNovaContaPagarOpen(true)} />}
       {section === "lancamentos" && (
         <div className="space-y-4">
-          <SubTabs value={launchTab} onChange={setLaunchTab} items={[{ key: "despesas", label: "Despesas" }, { key: "receber", label: "Contas a Receber" }]} label="Tipos de lançamento" />
-          {launchTab === "despesas" ? <DespesasTab can={can} onRapida={() => setDespesaRapidaOpen(true)} /> : <ContasReceberTab can={can} onNova={() => setNovaContaReceberOpen(true)} />}
+          <SubTabs value={launchTab} onChange={setLaunchTab} items={[{ key: "variaveis", label: "Variáveis" }, { key: "fixas", label: "Fixas" }, { key: "receber", label: "Contas a Receber" }]} label="Tipos de lançamento" />
+          {launchTab === "variaveis" && <DespesasTab can={can} onRapida={() => setDespesaRapidaOpen(true)} />}
+          {launchTab === "fixas" && <FixasTab can={can} onNova={() => setNovaContaFixaOpen(true)} />}
+          {launchTab === "receber" && <ContasReceberTab can={can} onNova={() => setNovaContaReceberOpen(true)} />}
         </div>
       )}
       {section === "relatorios" && (
@@ -153,6 +159,7 @@ function FinanceiroPage() {
       <DespesaRapidaDialog open={despesaRapidaOpen} onClose={() => setDespesaRapidaOpen(false)} />
       <ContaPagarForm open={novaContaPagarOpen} onClose={() => setNovaContaPagarOpen(false)} editing={null} />
       <ContaReceberForm open={novaContaReceberOpen} onClose={() => setNovaContaReceberOpen(false)} editing={null} />
+      <ContaFixaForm open={novaContaFixaOpen} onClose={() => setNovaContaFixaOpen(false)} editing={null} />
     </div>
   );
 }
@@ -161,12 +168,13 @@ function SubTabs<T extends string>({ value, onChange, items, label }: { value: T
   return <div className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-lg bg-secondary p-1" role="tablist" aria-label={label}>{items.map((item) => <button key={item.key} type="button" role="tab" aria-selected={value === item.key} onClick={() => onChange(item.key)} className={cn("min-h-10 shrink-0 rounded-md px-3 text-xs font-semibold sm:px-4 sm:text-sm", value === item.key ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}>{item.label}</button>)}</div>;
 }
 
-function LaunchMenu({ onSelect, floating = false, className }: { onSelect: (tipo: "despesa" | "pagar" | "receber") => void; floating?: boolean; className?: string }) {
+function LaunchMenu({ onSelect, floating = false, className }: { onSelect: (tipo: "despesa" | "pagar" | "receber" | "fixa") => void; floating?: boolean; className?: string }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild><Button className={cn(floating && "fixed bottom-20 right-4 z-40 h-14 rounded-full px-5 shadow-xl", className)}><Plus className="size-5" /> Lançar</Button></DropdownMenuTrigger>
       <DropdownMenuContent align="end" sideOffset={8} className="w-56 p-2">
-        <DropdownMenuItem className="min-h-12" onSelect={() => onSelect("despesa")}><Zap className="size-4 text-primary" /> Despesa rápida</DropdownMenuItem>
+        <DropdownMenuItem className="min-h-12" onSelect={() => onSelect("despesa")}><Zap className="size-4 text-primary" /> Despesa variável</DropdownMenuItem>
+        <DropdownMenuItem className="min-h-12" onSelect={() => onSelect("fixa")}><Repeat2 className="size-4 text-primary" /> Nova despesa fixa</DropdownMenuItem>
         <DropdownMenuItem className="min-h-12" onSelect={() => onSelect("pagar")}><ArrowDownCircle className="size-4 text-destructive" /> Conta a pagar</DropdownMenuItem>
         <DropdownMenuItem className="min-h-12" onSelect={() => onSelect("receber")}><ArrowUpCircle className="size-4 text-primary" /> Conta a receber</DropdownMenuItem>
       </DropdownMenuContent>

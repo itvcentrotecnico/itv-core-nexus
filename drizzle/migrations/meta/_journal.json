@@ -169,6 +169,20 @@
       "when": 1796488903028,
       "tag": "0023_fix_dre_delivery_commission_status_type",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796489321923,
+      "tag": "0024_create_fixed_and_variable_expenses",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796489699602,
+      "tag": "0025_harden_expense_nature_security",
+      "breakpoints": true
     }
   ]
 }

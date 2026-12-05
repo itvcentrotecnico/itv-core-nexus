@@ -49,7 +49,9 @@ export function DreTab() {
         },
         { label: "(−) Tributos gerenciais", valor: -d.tributos, tipo: "saida" },
         { label: "= Margem de contribuição", valor: d.margem_contribuicao, tipo: "subtotal" },
-        { label: "(−) Despesas operacionais", valor: -d.despesas_operacionais, tipo: "saida" },
+        { label: "(−) Despesas fixas", valor: -d.despesas_fixas, tipo: "saida" },
+        { label: "(−) Despesas variáveis", valor: -d.despesas_variaveis, tipo: "saida" },
+        { label: "= Total de despesas operacionais", valor: -d.despesas_operacionais, tipo: "subtotal" },
         { label: "(−) Folha gerencial", valor: -d.folha_gerencial, tipo: "saida" },
         { label: "= Resultado operacional", valor: d.resultado_operacional, tipo: "total" },
       ]
@@ -83,6 +85,11 @@ export function DreTab() {
               label="Margem de contribuição"
               valor={money(d.margem_contribuicao)}
               tom={d.margem_contribuicao < 0 ? "bad" : "good"}
+            />
+            <Indicador
+              label="Ponto de equilíbrio"
+              valor={d.ponto_equilibrio === null ? "Sem margem" : money(d.ponto_equilibrio)}
+              tom={d.ponto_equilibrio !== null && d.ponto_equilibrio > d.receita_liquida ? "bad" : "good"}
             />
             <Indicador
               label="Comissão sobre receita"

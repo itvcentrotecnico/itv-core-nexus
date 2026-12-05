@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowUpCircle, ChevronDown, ChevronRight, Pencil, Plus, Search, Wallet, XCircle, Zap } from "lucide-react";
+import { ArrowUpCircle, ChevronDown, ChevronRight, Pencil, Plus, Repeat2, Search, Wallet, XCircle, Zap } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { useAccess } from "@/hooks/use-auth";
@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 import { ContaReceberForm, DespesaForm } from "./forms";
 import { CancelarFinanceiroDialog, MovimentosContaList, ReceberDialog } from "./movimentos";
 import { FinanceiroBadge, FinanceiroEmpty, FinanceiroError, FinanceiroLoading } from "./ui";
+import { ReclassificarDialog } from "./natureza";
 
 const money = (n: number | null | undefined) => formatCurrencyBRL(Number(n ?? 0));
 
@@ -30,10 +31,11 @@ export function DespesasTab({ can, onRapida }: { can: ReturnType<typeof useAcces
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Despesa | null>(null);
   const [cancelTarget, setCancelTarget] = useState<Despesa | null>(null);
+  const [reclassTarget, setReclassTarget] = useState<Despesa | null>(null);
   const despesasQuery = useQuery({
     queryKey: ["financeiro", "despesas", mes, status],
     queryFn: async () => {
-      let query = supabase.from("despesas").select("*, categoria:categorias_financeiras(nome), fornecedor:fornecedores(nome), centro:centros_custo(nome), responsavel:profiles!despesas_responsavel_id_fkey(full_name)").gte("competencia", `${mes}-01`).lte("competencia", fimDoMesISO(mes)).order("data_lancamento", { ascending: false });
+      let query = supabase.from("despesas").select("*, categoria:categorias_financeiras(nome), fornecedor:fornecedores(nome), centro:centros_custo(nome), responsavel:profiles!despesas_responsavel_id_fkey(full_name)").eq("natureza", "variavel").gte("competencia", `${mes}-01`).lte("competencia", fimDoMesISO(mes)).order("data_lancamento", { ascending: false });
       if (status) query = query.eq("status", status as never);
       const { data, error } = await query;
       if (error) throw error;
@@ -51,13 +53,14 @@ export function DespesasTab({ can, onRapida }: { can: ReturnType<typeof useAcces
         <div><label htmlFor="dp-status" className={labelClass}>Situação</label><select id="dp-status" value={status} onChange={(e) => setStatus(e.target.value)} className={inputClass}><option value="">Todas</option>{Object.entries(STATUS_DESPESA).map(([key, value]) => <option key={key} value={key}>{value.label}</option>)}</select></div>
         <div className="col-span-2 min-w-0 flex-1"><label htmlFor="dp-busca" className={labelClass}>Buscar</label><div className="relative"><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><input id="dp-busca" value={busca} onChange={(e) => setBusca(e.target.value)} className={cn(inputClass, "pl-9")} placeholder="Descrição, categoria ou fornecedor" /></div></div>
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm text-muted-foreground">Total: <strong className="text-foreground tabular-nums">{money(total)}</strong></p>{can("financeiro", "criar") && <div className="flex gap-2"><Button variant="outline" size="sm" onClick={onRapida}><Zap className="size-4" /> Despesa rápida</Button><Button size="sm" onClick={() => { setEditing(null); setFormOpen(true); }}><Plus className="size-4" /> Completa</Button></div>}</div>
+      <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm text-muted-foreground">Total: <strong className="text-foreground tabular-nums">{money(total)}</strong></p>{can("financeiro", "criar") && <div className="flex gap-2"><Button variant="outline" size="sm" onClick={onRapida}><Zap className="size-4" /> Despesa variável</Button><Button size="sm" onClick={() => { setEditing(null); setFormOpen(true); }}><Plus className="size-4" /> Completa</Button></div>}</div>
       {despesasQuery.isLoading && <FinanceiroLoading linhas={4} />}
       {despesasQuery.error && <FinanceiroError mensagem={(despesasQuery.error as Error).message} onRetry={() => void despesasQuery.refetch()} />}
-      {!despesasQuery.isLoading && !despesasQuery.error && despesas.length === 0 && <FinanceiroEmpty titulo="Nenhuma despesa encontrada" descricao={busca ? "Tente outro termo de busca ou limpe os filtros." : "Comece pela despesa rápida: leva poucos campos e aceita foto do comprovante."} acao={can("financeiro", "criar") ? "Lançar despesa rápida" : undefined} onAcao={can("financeiro", "criar") ? onRapida : undefined} />}
-      <ul className="space-y-2">{despesas.map((d) => <li key={d.id} className="rounded-xl border border-border bg-card p-4"><div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2"><div className="min-w-0"><p className="truncate font-medium">{d.descricao}</p><div className="mt-1"><FinanceiroBadge {...STATUS_DESPESA[d.status]} /></div></div><span className="text-right font-display font-bold tabular-nums">{money(d.valor)}</span></div><p className="mt-2 text-xs text-muted-foreground">{d.categoria?.nome ?? "Sem categoria"}{d.centro?.nome ? ` · ${d.centro.nome}` : ""}{d.fornecedor?.nome ? ` · ${d.fornecedor.nome}` : ""} · {formatDateOnlyISO(d.data_lancamento)}{d.vencimento ? ` · Vence ${formatDateOnlyISO(d.vencimento)}` : ""}</p>{d.status !== "cancelada" && (can("financeiro", "editar") || can("financeiro", "cancelar")) && <div className="mt-2 flex gap-2">{can("financeiro", "editar") && <Button size="sm" variant="outline" onClick={() => { setEditing(d); setFormOpen(true); }}><Pencil className="size-3.5" /> Editar</Button>}{can("financeiro", "cancelar") && <Button size="sm" variant="ghost" className="text-destructive" onClick={() => setCancelTarget(d)}><XCircle className="size-3.5" /> Cancelar</Button>}</div>}{d.status === "cancelada" && d.motivo_cancelamento && <p className="mt-1 text-xs text-muted-foreground">Motivo: {d.motivo_cancelamento}</p>}</li>)}</ul>
+      {!despesasQuery.isLoading && !despesasQuery.error && despesas.length === 0 && <FinanceiroEmpty titulo="Nenhuma despesa encontrada" descricao={busca ? "Tente outro termo de busca ou limpe os filtros." : "Comece pela despesa variável: leva poucos campos e aceita foto do comprovante."} acao={can("financeiro", "criar") ? "Lançar despesa variável" : undefined} onAcao={can("financeiro", "criar") ? onRapida : undefined} />}
+      <ul className="space-y-2">{despesas.map((d) => <li key={d.id} className="rounded-xl border border-border bg-card p-4"><div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2"><div className="min-w-0"><p className="truncate font-medium">{d.descricao}</p><div className="mt-1"><FinanceiroBadge {...STATUS_DESPESA[d.status]} /></div></div><span className="text-right font-display font-bold tabular-nums">{money(d.valor)}</span></div><p className="mt-2 text-xs text-muted-foreground">{d.categoria?.nome ?? "Sem categoria"}{d.centro?.nome ? ` · ${d.centro.nome}` : ""}{d.fornecedor?.nome ? ` · ${d.fornecedor.nome}` : ""} · {formatDateOnlyISO(d.data_lancamento)}{d.vencimento ? ` · Vence ${formatDateOnlyISO(d.vencimento)}` : ""}</p>{d.status !== "cancelada" && (can("financeiro", "editar") || can("financeiro", "cancelar")) && <div className="mt-2 flex gap-2">{can("financeiro", "editar") && <Button size="sm" variant="outline" onClick={() => { setEditing(d); setFormOpen(true); }}><Pencil className="size-3.5" /> Editar</Button>}{can("financeiro", "editar") && <Button size="sm" variant="ghost" onClick={() => setReclassTarget(d)}><Repeat2 className="size-3.5" /> Reclassificar</Button>}{can("financeiro", "cancelar") && <Button size="sm" variant="ghost" className="text-destructive" onClick={() => setCancelTarget(d)}><XCircle className="size-3.5" /> Cancelar</Button>}</div>}{d.status === "cancelada" && d.motivo_cancelamento && <p className="mt-1 text-xs text-muted-foreground">Motivo: {d.motivo_cancelamento}</p>}</li>)}</ul>
       <DespesaForm open={formOpen} onClose={() => setFormOpen(false)} editing={editing} />
       {cancelTarget && <CancelarFinanceiroDialog tipo="despesa" id={cancelTarget.id} titulo={cancelTarget.descricao} onClose={() => setCancelTarget(null)} />}
+      {reclassTarget && <ReclassificarDialog tipo="despesa" id={reclassTarget.id} descricao={reclassTarget.descricao} natureza={reclassTarget.natureza} onClose={() => setReclassTarget(null)} />}
     </div>
   );
 }

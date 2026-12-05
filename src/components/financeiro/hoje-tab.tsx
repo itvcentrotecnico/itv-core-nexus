@@ -25,6 +25,8 @@ import {
 } from "@/lib/financeiro-conferencia";
 import { addDiasISO, contaPagarAberta, diferencaDias, fimDoMesISO, somarValores } from "@/lib/financeiro-ui";
 import { cn } from "@/lib/utils";
+import { resumoNaturezaMes, totalFixoPrevisto } from "@/lib/financeiro-natureza";
+import type { ContaFixa } from "@/lib/financeiro";
 import { rpcFinRaw } from "./shared";
 import { FinanceiroEmpty, FinanceiroError, FinanceiroLoading } from "./ui";
 import { useContasBancarias } from "./conferencia-tab";
@@ -80,6 +82,14 @@ export function HojeTab({ onConferir, onPagar, onLancarDespesa }: HojeTabProps) 
     queryKey: ["financeiro", "conferencia-especie", ontem, ontem],
     queryFn: () => rpcFinRaw<EspecieDia[]>("fin_conferencia_especie", { p_inicio: ontem, p_fim: ontem }),
   });
+  const modelosFixos = useQuery({
+    queryKey: ["financeiro", "contas-fixas"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("contas_fixas").select("id, valor_previsto, ativa, inicio, fim");
+      if (error) throw error;
+      return (data ?? []) as ContaFixa[];
+    },
+  });
   const indicadoresMes = useQuery({
     queryKey: ["financeiro", "conferencia-ind", `${mes}-01`, hoje],
     queryFn: () => rpcFinRaw<ConferenciaIndicadores>("fin_conferencia_indicadores", { p_inicio: `${mes}-01`, p_fim: hoje }),
@@ -89,11 +99,11 @@ export function HojeTab({ onConferir, onPagar, onLancarDespesa }: HojeTabProps) 
     queryFn: async () => {
       const { data, error } = await supabase
         .from("despesas")
-        .select("id, valor, status")
+        .select("id, valor, status, natureza, competencia")
         .gte("competencia", `${mes}-01`)
         .lte("competencia", fimDoMesISO(mes));
       if (error) throw error;
-      return (data ?? []) as Pick<Despesa, "id" | "valor" | "status">[];
+      return (data ?? []) as Pick<Despesa, "id" | "valor" | "status" | "natureza" | "competencia">[];
     },
   });
 
@@ -110,6 +120,9 @@ export function HojeTab({ onConferir, onPagar, onLancarDespesa }: HojeTabProps) 
   const aPagarMes = abertas.filter((conta) => monthFromDateISO(conta.vencimento) === mes);
   const ontemFechado = fechamentoOntem.data?.some((dia) => dia.status === "fechado") ?? false;
   const despesasTotal = somarValores((despesasMes.data ?? []).filter((d) => d.status !== "cancelada"), (d) => Number(d.valor));
+  const fixasMes = resumoNaturezaMes(pagar.data ?? [], (despesasMes.data ?? []) as Despesa[], "fixa", `${mes}-01`);
+  const variaveisMes = resumoNaturezaMes(pagar.data ?? [], (despesasMes.data ?? []) as Despesa[], "variavel", `${mes}-01`);
+  const fixasPrevisto = totalFixoPrevisto(modelosFixos.data ?? [], `${mes}-01`);
   const loading = conferencias.isLoading || pagar.isLoading || fechamentoOntem.isLoading;
   const erro = conferencias.error ?? pagar.error ?? fechamentoOntem.error;
 
@@ -215,10 +228,15 @@ export function HojeTab({ onConferir, onPagar, onLancarDespesa }: HojeTabProps) 
         </section>
       </div>
 
+      <div className="grid gap-3 md:grid-cols-2">
+        <section className="rounded-xl border border-border bg-card p-4"><div className="flex items-center justify-between"><h3 className="font-display font-bold">Fixas do mês</h3><span className="rounded-full bg-secondary px-2 py-1 text-[11px] font-semibold">{fixasMes.vencidas} vencida(s)</span></div><p className="mt-1 text-xs text-muted-foreground">Previsto: <strong className="text-foreground">{money(fixasPrevisto)}</strong></p><div className="mt-3 grid grid-cols-2 gap-2"><ResumoLinha titulo="Pago" valor={money(fixasMes.pago)} /><ResumoLinha titulo="A pagar" valor={money(fixasMes.aPagar)} /></div></section>
+        <section className="rounded-xl border border-border bg-card p-4"><div className="flex items-center justify-between"><h3 className="font-display font-bold">Variáveis do mês</h3><span className="rounded-full bg-primary/10 px-2 py-1 text-[11px] font-semibold text-primary">Livres</span></div><p className="mt-1 text-xs text-muted-foreground">Lançado: <strong className="text-foreground">{money(variaveisMes.total)}</strong></p><div className="mt-3 grid grid-cols-2 gap-2"><ResumoLinha titulo="Pago" valor={money(variaveisMes.pago)} /><ResumoLinha titulo="A prazo" valor={money(variaveisMes.aPagar)} /></div></section>
+      </div>
+
       <section className="rounded-xl border border-border bg-card p-4 sm:p-5">
         <div className="mb-4 flex items-center justify-between gap-3">
           <div><h3 className="font-display font-bold">Resumo de {new Intl.DateTimeFormat("pt-BR", { month: "long" }).format(new Date(`${hoje}T12:00:00Z`))}</h3><p className="text-xs text-muted-foreground">Uma leitura rápida do mês, sem substituir os relatórios.</p></div>
-          <Button variant="outline" size="sm" onClick={onLancarDespesa}>Lançar despesa</Button>
+          <Button variant="outline" size="sm" onClick={onLancarDespesa}>Lançar variável</Button>
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <ResumoLinha titulo="Recebido conferido × lançado" valor={`${money(indicadoresMes.data?.valor_conferido)} × ${money(indicadoresMes.data?.valor_total)}`} loading={indicadoresMes.isLoading} />

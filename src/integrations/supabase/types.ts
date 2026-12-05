@@ -574,6 +574,7 @@ export type Database = {
           id: string
           nome: string
           ordem: number
+          padrao_natureza: Database["public"]["Enums"]["despesa_natureza"]
           tipo: string
         }
         ComputedFields: never
@@ -583,6 +584,7 @@ export type Database = {
           id?: string
           nome: string
           ordem?: number
+          padrao_natureza?: Database["public"]["Enums"]["despesa_natureza"]
           tipo?: string
         }
         Update: {
@@ -591,6 +593,7 @@ export type Database = {
           id?: string
           nome?: string
           ordem?: number
+          padrao_natureza?: Database["public"]["Enums"]["despesa_natureza"]
           tipo?: string
         }
         Relationships: []
@@ -1926,6 +1929,103 @@ export type Database = {
         }
         Relationships: []
       }
+      contas_fixas: {
+        Row: {
+          ativa: boolean
+          categoria_id: string | null
+          centro_custo_id: string | null
+          conta_bancaria_id: string | null
+          created_at: string
+          created_by: string | null
+          descricao: string
+          dia_vencimento: number
+          fim: string | null
+          fornecedor_id: string | null
+          id: string
+          inicio: string
+          responsavel_id: string
+          subcategoria_id: string | null
+          updated_at: string
+          updated_by: string | null
+          valor_previsto: number
+        }
+        ComputedFields: never
+        Insert: {
+          ativa?: boolean
+          categoria_id?: string | null
+          centro_custo_id?: string | null
+          conta_bancaria_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          descricao: string
+          dia_vencimento: number
+          fim?: string | null
+          fornecedor_id?: string | null
+          id?: string
+          inicio: string
+          responsavel_id: string
+          subcategoria_id?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          valor_previsto: number
+        }
+        Update: {
+          ativa?: boolean
+          categoria_id?: string | null
+          centro_custo_id?: string | null
+          conta_bancaria_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          descricao?: string
+          dia_vencimento?: number
+          fim?: string | null
+          fornecedor_id?: string | null
+          id?: string
+          inicio?: string
+          responsavel_id?: string
+          subcategoria_id?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          valor_previsto?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contas_fixas_categoria_id_fkey"
+            columns: ["categoria_id"]
+            isOneToOne: false
+            referencedRelation: "categorias_financeiras"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contas_fixas_centro_custo_id_fkey"
+            columns: ["centro_custo_id"]
+            isOneToOne: false
+            referencedRelation: "centros_custo"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contas_fixas_conta_bancaria_id_fkey"
+            columns: ["conta_bancaria_id"]
+            isOneToOne: false
+            referencedRelation: "contas_bancarias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contas_fixas_fornecedor_id_fkey"
+            columns: ["fornecedor_id"]
+            isOneToOne: false
+            referencedRelation: "fornecedores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contas_fixas_subcategoria_id_fkey"
+            columns: ["subcategoria_id"]
+            isOneToOne: false
+            referencedRelation: "subcategorias_financeiras"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       contas_pagar: {
         Row: {
           cancelado_em: string | null
@@ -1933,6 +2033,8 @@ export type Database = {
           categoria_id: string | null
           centro_custo_id: string | null
           competencia: string | null
+          conta_bancaria_id: string | null
+          conta_fixa_id: string | null
           created_at: string
           created_by: string | null
           data_emissao: string
@@ -1943,6 +2045,8 @@ export type Database = {
           grupo_parcela: string | null
           id: string
           motivo_cancelamento: string | null
+          motivo_reclassificacao: string | null
+          natureza: Database["public"]["Enums"]["despesa_natureza"]
           observacao: string | null
           parcela_atual: number | null
           parcela_total: number | null
@@ -1953,6 +2057,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
           valor_original: number
+          valor_previsto: number | null
           vencimento: string
         }
         ComputedFields: never
@@ -1962,6 +2067,8 @@ export type Database = {
           categoria_id?: string | null
           centro_custo_id?: string | null
           competencia?: string | null
+          conta_bancaria_id?: string | null
+          conta_fixa_id?: string | null
           created_at?: string
           created_by?: string | null
           data_emissao: string
@@ -1972,6 +2079,8 @@ export type Database = {
           grupo_parcela?: string | null
           id?: string
           motivo_cancelamento?: string | null
+          motivo_reclassificacao?: string | null
+          natureza?: Database["public"]["Enums"]["despesa_natureza"]
           observacao?: string | null
           parcela_atual?: number | null
           parcela_total?: number | null
@@ -1982,6 +2091,7 @@ export type Database = {
           updated_at?: string
           updated_by?: string | null
           valor_original: number
+          valor_previsto?: number | null
           vencimento: string
         }
         Update: {
@@ -1990,6 +2100,8 @@ export type Database = {
           categoria_id?: string | null
           centro_custo_id?: string | null
           competencia?: string | null
+          conta_bancaria_id?: string | null
+          conta_fixa_id?: string | null
           created_at?: string
           created_by?: string | null
           data_emissao?: string
@@ -2000,6 +2112,8 @@ export type Database = {
           grupo_parcela?: string | null
           id?: string
           motivo_cancelamento?: string | null
+          motivo_reclassificacao?: string | null
+          natureza?: Database["public"]["Enums"]["despesa_natureza"]
           observacao?: string | null
           parcela_atual?: number | null
           parcela_total?: number | null
@@ -2010,6 +2124,7 @@ export type Database = {
           updated_at?: string
           updated_by?: string | null
           valor_original?: number
+          valor_previsto?: number | null
           vencimento?: string
         }
         Relationships: [
@@ -2032,6 +2147,20 @@ export type Database = {
             columns: ["centro_custo_id"]
             isOneToOne: false
             referencedRelation: "centros_custo"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contas_pagar_conta_bancaria_id_fkey"
+            columns: ["conta_bancaria_id"]
+            isOneToOne: false
+            referencedRelation: "contas_bancarias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contas_pagar_conta_fixa_id_fkey"
+            columns: ["conta_fixa_id"]
+            isOneToOne: false
+            referencedRelation: "contas_fixas"
             referencedColumns: ["id"]
           },
           {
@@ -2773,6 +2902,8 @@ export type Database = {
           fornecedor_id: string | null
           id: string
           motivo_cancelamento: string | null
+          motivo_reclassificacao: string | null
+          natureza: Database["public"]["Enums"]["despesa_natureza"]
           observacao: string | null
           os_numero: string | null
           recorrente: boolean
@@ -2802,6 +2933,8 @@ export type Database = {
           fornecedor_id?: string | null
           id?: string
           motivo_cancelamento?: string | null
+          motivo_reclassificacao?: string | null
+          natureza?: Database["public"]["Enums"]["despesa_natureza"]
           observacao?: string | null
           os_numero?: string | null
           recorrente?: boolean
@@ -2830,6 +2963,8 @@ export type Database = {
           fornecedor_id?: string | null
           id?: string
           motivo_cancelamento?: string | null
+          motivo_reclassificacao?: string | null
+          natureza?: Database["public"]["Enums"]["despesa_natureza"]
           observacao?: string | null
           os_numero?: string | null
           recorrente?: boolean
@@ -6000,6 +6135,8 @@ export type Database = {
           categoria_id: string | null
           centro_custo_id: string | null
           competencia: string | null
+          conta_bancaria_id: string | null
+          conta_fixa_id: string | null
           created_at: string | null
           data_emissao: string | null
           descricao: string | null
@@ -6011,6 +6148,8 @@ export type Database = {
           grupo_parcela: string | null
           id: string | null
           motivo_cancelamento: string | null
+          motivo_reclassificacao: string | null
+          natureza: Database["public"]["Enums"]["despesa_natureza"] | null
           observacao: string | null
           parcela_atual: number | null
           parcela_total: number | null
@@ -6022,6 +6161,7 @@ export type Database = {
           subcategoria_id: string | null
           valor_original: number | null
           valor_pago: number | null
+          valor_previsto: number | null
           vencido: boolean | null
           vencimento: string | null
         }
@@ -6039,6 +6179,20 @@ export type Database = {
             columns: ["centro_custo_id"]
             isOneToOne: false
             referencedRelation: "centros_custo"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contas_pagar_conta_bancaria_id_fkey"
+            columns: ["conta_bancaria_id"]
+            isOneToOne: false
+            referencedRelation: "contas_bancarias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contas_pagar_conta_fixa_id_fkey"
+            columns: ["conta_fixa_id"]
+            isOneToOne: false
+            referencedRelation: "contas_fixas"
             referencedColumns: ["id"]
           },
           {
@@ -6160,6 +6314,10 @@ export type Database = {
       }
     }
     Functions: {
+      _fin_contas_fixas_gerar: {
+        Args: { p_competencia: string; p_responsavel: string }
+        Returns: Json
+      }
       _resumo_calcular: {
         Args: { p_fim: string; p_inicio: string }
         Returns: Json
@@ -7138,6 +7296,13 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      fin_categoria_natureza_salvar: {
+        Args: {
+          p_id: string
+          p_natureza: Database["public"]["Enums"]["despesa_natureza"]
+        }
+        Returns: Json
+      }
       fin_conferencia_especie: {
         Args: { p_fim: string; p_inicio: string }
         Returns: Json
@@ -7185,6 +7350,31 @@ export type Database = {
         Args: { p_adquirente: string; p_forma: string }
         Returns: string
       }
+      fin_conta_fixa_salvar: {
+        Args: {
+          p_ativa: boolean
+          p_categoria_id: string
+          p_centro_custo_id: string
+          p_conta_bancaria_id: string
+          p_descricao: string
+          p_dia_vencimento: number
+          p_fim: string
+          p_fornecedor_id: string
+          p_id: string
+          p_inicio: string
+          p_subcategoria_id: string
+          p_valor_previsto: number
+        }
+        Returns: Json
+      }
+      fin_contas_fixas_gerar: {
+        Args: { p_competencia?: string }
+        Returns: Json
+      }
+      fin_contas_fixas_gerar_agendado: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       fin_despesa_rapida: {
         Args: {
           p_categoria_id: string
@@ -7212,6 +7402,15 @@ export type Database = {
       fin_lancamento_travado: {
         Args: { p_lancamento: string }
         Returns: boolean
+      }
+      fin_natureza_reclassificar: {
+        Args: {
+          p_id: string
+          p_motivo: string
+          p_natureza: Database["public"]["Enums"]["despesa_natureza"]
+          p_tipo: string
+        }
+        Returns: Json
       }
       financeiro_fluxo: {
         Args: { p_from: string; p_to: string }
@@ -7817,6 +8016,7 @@ export type Database = {
         | "cancelado"
       custo_os_status: "registrado" | "confirmado" | "cancelado" | "estornado"
       desconto_autorizacao_status: "pendente" | "aprovado" | "rejeitado"
+      despesa_natureza: "fixa" | "variavel"
       despesa_status: "pendente" | "paga" | "cancelada"
       folha_competencia_status:
         | "aberta"
@@ -8086,6 +8286,7 @@ export const Constants = {
       ],
       custo_os_status: ["registrado", "confirmado", "cancelado", "estornado"],
       desconto_autorizacao_status: ["pendente", "aprovado", "rejeitado"],
+      despesa_natureza: ["fixa", "variavel"],
       despesa_status: ["pendente", "paga", "cancelada"],
       folha_competencia_status: [
         "aberta",

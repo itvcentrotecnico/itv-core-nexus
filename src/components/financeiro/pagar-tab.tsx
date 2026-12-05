@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ChevronDown, ChevronRight, Pencil, Plus, Wallet, XCircle } from "lucide-react";
+import { ChevronDown, ChevronRight, Pencil, Plus, Repeat2, Wallet, XCircle } from "lucide-react";
 
 import { useAccess } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,7 @@ import { ContaPagarForm } from "./forms";
 import { CancelarFinanceiroDialog, MovimentosContaList, PagarDialog, PagarLoteDialog } from "./movimentos";
 import { useContasPagar } from "./hoje-tab";
 import { FinanceiroBadge, FinanceiroEmpty, FinanceiroError, FinanceiroLoading } from "./ui";
+import { NaturezaBadge, ReclassificarDialog } from "./natureza";
 
 const money = (n: number | null | undefined) => formatCurrencyBRL(Number(n ?? 0));
 const FILTROS: { key: FiltroPagar; label: string }[] = [
@@ -30,11 +31,13 @@ export function ContasPagarTab({ can, filtroInicial, onNova }: { can: ReturnType
   const [expandida, setExpandida] = useState<string | null>(null);
   const [selecionadas, setSelecionadas] = useState<Set<string>>(new Set());
   const [loteOpen, setLoteOpen] = useState(false);
+  const [natureza, setNatureza] = useState<"todas" | "fixa" | "variavel">("todas");
+  const [reclassTarget, setReclassTarget] = useState<ContaPagarSaldo | null>(null);
   const contasQuery = useContasPagar();
   const hoje = todayManausISO();
   const todas = contasQuery.data ?? [];
   const abertas = todas.filter(contaPagarAberta);
-  const contas = filtrarContasPagar(todas, filtro, hoje);
+  const contas = filtrarContasPagar(todas, filtro, hoje).filter((conta) => natureza === "todas" || conta.natureza === natureza);
   const prioridade = filtrarContasPagar(todas, "prioridade", hoje);
 
   const grupos = useMemo(() => {
@@ -85,6 +88,8 @@ export function ContasPagarTab({ can, filtroInicial, onNova }: { can: ReturnType
         {FILTROS.map((item) => <button key={item.key} type="button" onClick={() => alterarFiltro(item.key)} className={cn("min-h-10 shrink-0 rounded-full px-4 text-xs font-semibold", filtro === item.key ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground")}>{item.label}</button>)}
       </div>
 
+      <div className="flex gap-2" aria-label="Filtrar por natureza">{(["fixa", "variavel", "todas"] as const).map((item) => <button key={item} type="button" onClick={() => { setNatureza(item); setSelecionadas(new Set()); }} className={cn("min-h-10 flex-1 rounded-full px-3 text-xs font-semibold sm:flex-none", natureza === item ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground")}>{item === "fixa" ? "Fixas" : item === "variavel" ? "Variáveis" : "Todas"}</button>)}</div>
+
       {contasSelecionadas.length > 0 && (
         <div className="sticky top-20 z-10 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/30 bg-card p-3 shadow-lg">
           <div><p className="text-sm font-semibold">{contasSelecionadas.length} {contasSelecionadas.length === 1 ? "conta selecionada" : "contas selecionadas"}</p><p className="text-xs text-muted-foreground">{formatDateOnlyISO(dataSelecionada!)} · <strong className="text-foreground tabular-nums">{money(somarValores(contasSelecionadas, (c) => Number(c.saldo)))}</strong></p></div>
@@ -120,11 +125,11 @@ export function ContasPagarTab({ can, filtroInicial, onNova }: { can: ReturnType
                         </button>
                       </div>
                       <div className="flex items-center justify-between gap-2 sm:justify-end">
-                        <div className="text-right"><p className="font-display text-sm font-bold tabular-nums">{money(conta.saldo)}</p><FinanceiroBadge {...STATUS_CONTA_PAGAR[conta.status]} /></div>
+                        <div className="text-right"><p className="font-display text-sm font-bold tabular-nums">{money(conta.saldo)}</p><div className="flex justify-end gap-1"><NaturezaBadge natureza={conta.natureza} /><FinanceiroBadge {...STATUS_CONTA_PAGAR[conta.status]} /></div></div>
                         {aberta && can("financeiro", "pagar") && <Button size="sm" className="min-h-11" onClick={() => setPagarTarget(conta)}><Wallet className="size-4" /> Pagar</Button>}
                       </div>
                     </div>
-                    {expandidaAtual && <div className="mt-3 border-t border-border pt-3"><p className="text-xs text-muted-foreground">Original {money(conta.valor_original)} · Pago {money(conta.valor_pago)}{conta.observacao ? ` · ${conta.observacao}` : ""}</p><div className="mt-2 flex flex-wrap gap-2">{conta.status !== "cancelado" && can("financeiro", "editar") && <Button size="sm" variant="outline" onClick={() => { setEditing(conta); setFormOpen(true); }}><Pencil className="size-3.5" /> Editar</Button>}{conta.status !== "cancelado" && can("financeiro", "cancelar") && <Button size="sm" variant="ghost" className="text-destructive" onClick={() => setCancelTarget(conta)}><XCircle className="size-3.5" /> Cancelar</Button>}</div><MovimentosContaList tipo="pagar" contaId={conta.id} podeEstornar={can("financeiro", "estornar")} /></div>}
+                    {expandidaAtual && <div className="mt-3 border-t border-border pt-3"><p className="text-xs text-muted-foreground">Original {money(conta.valor_original)} · Pago {money(conta.valor_pago)}{conta.observacao ? ` · ${conta.observacao}` : ""}</p><div className="mt-2 flex flex-wrap gap-2">{conta.status !== "cancelado" && can("financeiro", "editar") && <Button size="sm" variant="outline" onClick={() => { setEditing(conta); setFormOpen(true); }}><Pencil className="size-3.5" /> Editar</Button>}{conta.status !== "cancelado" && can("financeiro", "editar") && <Button size="sm" variant="ghost" onClick={() => setReclassTarget(conta)}><Repeat2 className="size-3.5" /> Reclassificar</Button>}{conta.status !== "cancelado" && can("financeiro", "cancelar") && <Button size="sm" variant="ghost" className="text-destructive" onClick={() => setCancelTarget(conta)}><XCircle className="size-3.5" /> Cancelar</Button>}</div><MovimentosContaList tipo="pagar" contaId={conta.id} podeEstornar={can("financeiro", "estornar")} /></div>}
                   </li>
                 );
               })}
@@ -137,6 +142,7 @@ export function ContasPagarTab({ can, filtroInicial, onNova }: { can: ReturnType
       {pagarTarget && <PagarDialog conta={pagarTarget} onClose={() => setPagarTarget(null)} />}
       {loteOpen && contasSelecionadas.length > 0 && <PagarLoteDialog contas={contasSelecionadas} onClose={() => setLoteOpen(false)} onDone={() => { setLoteOpen(false); setSelecionadas(new Set()); }} />}
       {cancelTarget && <CancelarFinanceiroDialog tipo="pagar" id={cancelTarget.id} titulo={cancelTarget.descricao} onClose={() => setCancelTarget(null)} />}
+      {reclassTarget && <ReclassificarDialog tipo="conta" id={reclassTarget.id} descricao={reclassTarget.descricao} natureza={reclassTarget.natureza} onClose={() => setReclassTarget(null)} />}
     </div>
   );
 }

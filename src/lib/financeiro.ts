@@ -4,12 +4,15 @@
  * Saldos são sempre derivados dos movimentos (pagamentos/recebimentos).
  */
 
+export type NaturezaDespesa = "fixa" | "variavel";
+
 export interface CategoriaFinanceira {
   id: string;
   nome: string;
   tipo: "despesa" | "receita" | "ambos";
   ativo: boolean;
   ordem: number;
+  padrao_natureza: NaturezaDespesa;
 }
 
 export interface SubcategoriaFinanceira {
@@ -47,6 +50,8 @@ export interface Despesa {
   responsavel_id: string;
   conta_pagar_id: string | null;
   motivo_cancelamento: string | null;
+  natureza: NaturezaDespesa;
+  motivo_reclassificacao: string | null;
   created_at: string;
   categoria?: { nome: string } | null;
   fornecedor?: { nome: string } | null;
@@ -87,6 +92,31 @@ export interface ContaPagarSaldo {
   created_at: string;
   vencido: boolean;
   dias_atraso: number;
+  natureza: NaturezaDespesa;
+  conta_fixa_id: string | null;
+  valor_previsto: number | null;
+  conta_bancaria_id: string | null;
+  motivo_reclassificacao: string | null;
+}
+
+export interface ContaFixa {
+  id: string;
+  descricao: string;
+  categoria_id: string | null;
+  subcategoria_id: string | null;
+  centro_custo_id: string | null;
+  fornecedor_id: string | null;
+  valor_previsto: number;
+  dia_vencimento: number;
+  conta_bancaria_id: string | null;
+  inicio: string;
+  fim: string | null;
+  ativa: boolean;
+  responsavel_id: string;
+  created_at: string;
+  categoria?: { nome: string } | null;
+  fornecedor?: { nome: string } | null;
+  centro?: { nome: string } | null;
 }
 
 /** Linha da visão contas_receber_saldos (saldo calculado dos movimentos). */

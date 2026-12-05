@@ -42,7 +42,13 @@
 - [x] Etapa 1 — leitura financeira/folha só com permissão (10 políticas corrigidas, menu/rota protegidos, testes)
 - [x] Etapa 2 — contas bancárias, vínculos e Conferência de recebimentos com trava (dia fechado + conferido)
 - [x] Etapa 3 — Despesa rápida com comprovante privado e OS → custo da OS
-- [ ] Etapa 4 — Contas fixas — aguardando autorização
+- [x] Etapa 4 — Contas fixas e separação por natureza concluída
 - [ ] Etapa 5 — Empréstimos e financiamentos — aguardando autorização
 - [ ] Etapa 6 — Folha Gerencial (inclui comissões de técnicos) — aguardando autorização
 - [ ] Etapa 7 — Hoje no Financeiro — aguardando autorização
+
+## Etapa 4 — Despesas fixas e variáveis
+- [x] Criar natureza, padrão por categoria, modelos fixos, geração mensal idempotente e reclassificação auditada
+- [x] Agendar geração mensal no dia 1 às 06h (America/Manaus) e manter botão manual
+- [x] Separar Hoje, Pagar, Lançamentos, + Lançar, Categorias e DRE por natureza
+- [x] Testar duplicidade, auditoria, totais e políticas; 21 testes aprovados, DRE em 1280px e cadastro em 390px verificados sem salvar dados operacionais

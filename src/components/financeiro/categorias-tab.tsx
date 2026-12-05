@@ -8,13 +8,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { inputClass, labelClass } from "@/lib/caixa";
 import { cn } from "@/lib/utils";
-import { useFinanceiroRefs } from "./shared";
+import { rpcFin, useFinanceiroRefs } from "./shared";
+import type { NaturezaDespesa } from "@/lib/financeiro";
 
 interface ConfigSectionProps {
   titulo: string;
   descricao: string;
   tabela: "categorias_financeiras" | "subcategorias_financeiras" | "centros_custo";
-  itens: { id: string; nome: string; ativo: boolean }[];
+  itens: { id: string; nome: string; ativo: boolean; padrao_natureza?: NaturezaDespesa }[];
   podeConfigurar: boolean;
   comCategoriaPai?: { id: string; nome: string }[];
 }
@@ -58,6 +59,14 @@ function ConfigSection({
     } finally {
       setSaving(false);
     }
+  }
+
+  async function alterarNatureza(id: string, natureza: NaturezaDespesa) {
+    try {
+      await rpcFin("fin_categoria_natureza_salvar", { p_id: id, p_natureza: natureza });
+      toast.success("Padrão da categoria atualizado.");
+      refresh();
+    } catch (err) { toast.error(mensagemErro(err, "Falha ao atualizar o padrão.")); }
   }
 
   async function alternarAtivo(id: string, ativo: boolean) {
@@ -134,6 +143,7 @@ function ConfigSection({
                 Inativo
               </span>
             )}
+            {tabela === "categorias_financeiras" && item.padrao_natureza && <select aria-label={`Padrão de natureza de ${item.nome}`} className="h-9 rounded-md border border-input bg-background px-2 text-xs" value={item.padrao_natureza} onChange={(e) => void alterarNatureza(item.id, e.target.value as NaturezaDespesa)}><option value="fixa">Sugere fixa</option><option value="variavel">Sugere variável</option></select>}
             {podeConfigurar && (
               <button
                 type="button"
@@ -169,7 +179,7 @@ export function CategoriasTab({ podeConfigurar }: { podeConfigurar: boolean }) {
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <ConfigSection
         titulo="Categorias Financeiras"
-        descricao="Classificação principal de despesas e obrigações."
+        descricao="Classificação principal e sugestão de natureza para novos lançamentos."
         tabela="categorias_financeiras"
         itens={categorias}
         podeConfigurar={podeConfigurar}

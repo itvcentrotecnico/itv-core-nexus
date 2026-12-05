@@ -56,7 +56,7 @@ export function PagarDialog({ conta, onClose }: { conta: ContaPagarSaldo; onClos
   const [observacao, setObservacao] = useState("");
   const [comprovante, setComprovante] = useState<File | null>(null);
   const forma = refs.data?.formas.find((item) => item.id === formaId);
-  const contaSugerida = contasBancarias.data?.find((item) => item.id === forma?.conta_bancaria_id);
+  const contaSugerida = contasBancarias.data?.find((item) => item.id === (conta.conta_bancaria_id ?? forma?.conta_bancaria_id));
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();

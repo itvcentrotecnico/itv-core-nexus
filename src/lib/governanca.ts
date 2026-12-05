@@ -168,6 +168,10 @@ export interface DreGerencial {
   tributos: number;
   margem_contribuicao: number;
   despesas_operacionais: number;
+  despesas_fixas: number;
+  despesas_variaveis: number;
+  margem_contribuicao_percentual: number | null;
+  ponto_equilibrio: number | null;
   folha_gerencial: number;
   resultado_operacional: number;
   margem_operacional: number;
