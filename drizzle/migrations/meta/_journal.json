@@ -162,6 +162,13 @@
       "when": 1796488664235,
       "tag": "0022_remove_legacy_reconciliation_overload",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796488903028,
+      "tag": "0023_fix_dre_delivery_commission_status_type",
+      "breakpoints": true
     }
   ]
 }

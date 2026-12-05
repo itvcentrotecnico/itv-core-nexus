@@ -34,6 +34,10 @@
 - [x] Aplicar migração mínima e leitura segura de selos para usuários do Caixa sem dados bancários
 - [x] Testar regras e sincronização sem usuários reais; validar em 390px e 1280px sem salvar dados operacionais
 
+## Correção Visão Geral e DRE
+- [x] Tipar a comparação de comissões de entrega sem alterar o reconhecimento
+- [x] Testar DRE e indicadores em novembro e dezembro/2026 em chamadas somente leitura, sem alterar dados
+
 ## Módulo Financeiro (plano em .lovable/plan/)
 - [x] Etapa 1 — leitura financeira/folha só com permissão (10 políticas corrigidas, menu/rota protegidos, testes)
 - [x] Etapa 2 — contas bancárias, vínculos e Conferência de recebimentos com trava (dia fechado + conferido)
