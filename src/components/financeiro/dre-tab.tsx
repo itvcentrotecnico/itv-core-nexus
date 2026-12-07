@@ -8,6 +8,7 @@ import type { DreGerencial } from "@/lib/governanca";
 import { rpcFin } from "@/components/financeiro/shared";
 import { cn } from "@/lib/utils";
 import { FinanceiroError, FinanceiroLoading } from "./ui";
+import { DreLinhasTable } from "./dre-linhas";
 
 const money = (n: number | null | undefined) => formatCurrencyBRL(n ?? 0);
 const pct = (n: number | null | undefined) => `${Number(n ?? 0).toFixed(1)}%`;
@@ -35,22 +36,10 @@ export function DreTab() {
 
   const linhas: Linha[] = d
     ? [
-        { label: "Faturamento bruto", valor: d.faturamento_bruto },
-        { label: "(−) Descontos concedidos", valor: -d.descontos, tipo: "saida" },
-        { label: "(−) Taxas de recebimento", valor: -d.taxas_recebimento, tipo: "saida" },
-        { label: "= Receita líquida", valor: d.receita_liquida, tipo: "subtotal" },
-        { label: "(−) Custos diretos (peças e serviços)", valor: -d.custos_diretos, tipo: "saida" },
-        { label: "(−) Comissões técnicas", valor: -d.comissoes_tecnicas, tipo: "saida" },
-        {
-          label: "(−) Comissões de entrega",
-          valor: -d.comissoes_entrega,
-          tipo: "saida",
-          hint: `Reconhecimento: ${d.reconhecimento_entrega}`,
-        },
+        { label: "Soma das margens de contribuição", valor: d.margem_contribuicao, tipo: "subtotal" },
         { label: "(−) Tributos gerenciais", valor: -d.tributos, tipo: "saida" },
-        { label: "= Margem de contribuição", valor: d.margem_contribuicao, tipo: "subtotal" },
         { label: "(−) Despesas fixas", valor: -d.despesas_fixas, tipo: "saida" },
-        { label: "(−) Despesas variáveis", valor: -d.despesas_variaveis, tipo: "saida" },
+        { label: "(−) Despesas variáveis gerais", valor: -d.despesas_variaveis, tipo: "saida" },
         { label: "= Total de despesas operacionais", valor: -d.despesas_operacionais, tipo: "subtotal" },
         { label: "(−) Folha gerencial", valor: -d.folha_gerencial, tipo: "saida" },
         { label: "= Resultado operacional", valor: d.resultado_operacional, tipo: "total" },
@@ -103,7 +92,10 @@ export function DreTab() {
             />
           </div>
 
-          <div className="overflow-hidden rounded-xl border border-border bg-card">
+          {d.linhas && d.total && <DreLinhasTable linhas={d.linhas} total={d.total} />}
+          {(d.receita_sem_classificacao ?? 0)>0 && <p role="alert" className="text-sm text-destructive">Receitas antigas sem classificação: {money(d.receita_sem_classificacao)}. Preservadas no total da empresa, sem atribuir uma linha.</p>}
+          <h3 className="font-display font-bold">Empresa — sem rateio</h3>
+          <div className="overflow-hidden rounded-lg border border-border bg-card">
             <table className="w-full text-sm">
               <tbody>
                 {linhas.map((l) => (
@@ -169,7 +161,7 @@ function Indicador({
   tom?: "good" | "bad" | undefined;
 }) {
   return (
-    <div className="rounded-xl border border-border bg-card p-4">
+    <div className="rounded-lg border border-border bg-card p-4">
       <p className="text-xs font-medium text-muted-foreground">{label}</p>
       <p
         className={cn(

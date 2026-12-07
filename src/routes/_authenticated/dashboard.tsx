@@ -205,11 +205,9 @@ function kpiValue(
       ) : kpi.key === "faturamento" ? (
         <>
           <span className="block">
-            Serviços + Acessórios:{" "}
-            {formatCurrencyBRL(
-              round2((ind.receita_servicos ?? 0) + (ind.receita_acessorios ?? 0)),
-            )}
+            Serviços: {formatCurrencyBRL(ind.receita_servicos ?? 0)}
           </span>
+          <span className="block">Acessórios: {formatCurrencyBRL(ind.receita_acessorios ?? 0)}</span>
           <span className="block">
             Venda de TVs: {formatCurrencyBRL(ind.receita_venda_tv ?? 0)}
           </span>

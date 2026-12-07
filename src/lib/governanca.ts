@@ -152,6 +152,9 @@ export interface Tributo {
 /* ------------------------------------- DRE --------------------------------------- */
 
 export interface DreGerencial {
+  linhas?: Record<string, import("./linhas-negocio").DreLinha>;
+  total?: import("./linhas-negocio").DreLinha;
+  receita_sem_classificacao?: number;
   ok: boolean;
   code?: string;
   message?: string;

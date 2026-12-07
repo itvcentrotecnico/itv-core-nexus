@@ -163,7 +163,7 @@ export function calcularProjecao(entrada: EntradaProjecao): ProjecaoMes {
           ? "amarelo"
           : "vermelho";
 
-  const ritmoNecessarioDesafio = niveis[2]!.ritmoDiario;
+  const ritmoNecessarioDesafio = niveis[2]?.ritmoDiario ?? 0;
   const diferencaRitmo = mediaDiaria - ritmoNecessarioDesafio;
   const ritmoStatus: RitmoStatus =
     Math.abs(diferencaRitmo) <= ritmoNecessarioDesafio * 0.02
@@ -186,7 +186,7 @@ export function calcularProjecao(entrada: EntradaProjecao): ProjecaoMes {
     const iniSemana = segunda < primeiro ? primeiro : segunda;
     const fimSemana = sabado > ultimo ? ultimo : sabado;
     const diasSemana = diasOperacionais(iniSemana, fimSemana, feriados);
-    const ritmoMeta = niveis[1]!.ritmoDiario;
+    const ritmoMeta = niveis[1]?.ritmoDiario ?? 0;
     const metaSemana = ritmoMeta * diasSemana;
     semana = {
       realizado: entrada.realizadoSemana,
@@ -195,7 +195,7 @@ export function calcularProjecao(entrada: EntradaProjecao): ProjecaoMes {
     };
   }
 
-  const faltaDesafio = niveis[2]!.falta;
+  const faltaDesafio = niveis[2]?.falta ?? 0;
   const cenarios = [ticketMedio, ...(entrada.cenariosTicket ?? CENARIOS_TICKET_PADRAO)]
     .filter((t) => t > 0)
     .map((ticket) => ({ ticket, lancamentos: estimaLancamentos(faltaDesafio, ticket) }));

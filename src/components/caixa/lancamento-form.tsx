@@ -66,6 +66,11 @@ import {
 } from "@/components/caixa/boletos";
 import { validarDataCompensacao } from "@/lib/boleto-compensacao";
 
+import { Button } from "@/components/ui/button";
+import { useAccess } from "@/hooks/use-auth";
+import { alertaLinha, ratearPagamentos, type ItemVenda } from "@/lib/linhas-negocio";
+import { CustoMercadoriaFields, ItemVendaFields, type EstoqueCusto } from "./item-venda";
+
 const NONE = "__none__";
 
 interface PagRow {
@@ -146,6 +151,15 @@ export function LancamentoForm({
   editing,
   onSaved,
 }: LancamentoFormProps) {
+  const { can } = useAccess();
+  const [extras, setExtras] = useState<ItemVenda[]>([]);
+  const [custoMercadoria, setCustoMercadoria] = useState<number | null>(null);
+  const [estoqueId, setEstoqueId] = useState("");
+  const estoqueQuery = useQuery({ queryKey: ["caixa", "estoque-custos"], enabled: open && (can("estoque", "administrar") || can("estoque", "movimentar")), queryFn: async () => {
+    const { data, error } = await supabase.from("estoque_itens").select("id, modelo, codigo_placa, custo_unitario").eq("ativo", true).order("modelo");
+    if (error) throw error;
+    return data as EstoqueCusto[];
+  } });
   const [data, setData] = useState(defaultDate);
   const [os, setOs] = useState("");
   const [cliente, setCliente] = useState("");
@@ -245,6 +259,9 @@ export function LancamentoForm({
   useEffect(() => {
     if (!open) return;
     setDupInfo(null);
+    setExtras([]);
+    setCustoMercadoria(null);
+    setEstoqueId("");
     setAutorizacaoId(null);
     setAlcadaInfo(null);
     setCondicao("imediato");
@@ -307,10 +324,11 @@ export function LancamentoForm({
     );
   }, [open, editing, comissaoAtualQuery.data]);
 
-  const valorFinal = useMemo(
-    () => round2((valorBruto ?? 0) - (desconto ?? 0)),
-    [valorBruto, desconto],
-  );
+  const todosItens: ItemVenda[] = [{ chave: 0, grupo_receita: grupoAtual ?? "servicos", tipo_receita_id: tipoId, descricao, valor_bruto: valorBruto, desconto, custo_mercadoria: grupoAtual === "servicos" ? null : custoMercadoria, estoque_item_id: grupoAtual === "servicos" ? "" : estoqueId }, ...extras];
+  const brutoVenda = round2(todosItens.reduce((s,i) => s+(i.valor_bruto ?? 0),0));
+  const descontoVenda = round2(todosItens.reduce((s,i) => s+(i.desconto ?? 0),0));
+  const valorFinal = round2(brutoVenda-descontoVenda);
+  const alertaDescricao = alertaLinha(grupoAtual, descricao);
   const somaPagamentos = useMemo(
     () => round2(rows.reduce((acc, r) => acc + (r.valor ?? 0), 0)),
     [rows],
@@ -401,7 +419,14 @@ export function LancamentoForm({
     if (!tipoId) return "Selecione o tipo de receita.";
     if (valorBruto == null || valorBruto <= 0) return "Informe o valor bruto.";
     if ((desconto ?? 0) < 0) return "O desconto não pode ser negativo.";
-    if (valorFinal < 0) return "O desconto não pode ser maior que o valor bruto.";
+    if ((valorBruto ?? 0) < (desconto ?? 0)) return "O desconto não pode ser maior que o valor bruto.";
+    if (!editing) {
+      for (const item of todosItens) {
+        if (!item.tipo_receita_id || (item.valor_bruto ?? 0) <= (item.desconto ?? 0)) return "Informe tipo e valor final positivo em cada item.";
+        const aviso = alertaLinha(item.grupo_receita, item.descricao);
+        if (aviso) return aviso;
+      }
+    }
     if (ehFaturado) return validarFaturado(faturado, valorFinal, data);
     const validas = rows.filter((r) => r.forma_pagamento_id && (r.valor ?? 0) > 0);
     if (validas.length === 0) return "Informe ao menos uma forma de pagamento com valor.";
@@ -498,30 +523,20 @@ export function LancamentoForm({
     try {
       const { data: res, error } = editing
         ? await supabase.rpc("caixa_atualizar_lancamento", { p_id: editing.id, ...payload })
-        : ehFaturado
-          ? await supabase.rpc("caixa_registrar_faturado", {
-              p_data: data,
-              p_tipo_receita_id: tipoId,
-              p_valor_bruto: valorBruto ?? 0,
-              p_desconto: desconto ?? 0,
-              p_cliente_cnpj_id: faturado.cliente?.id ?? "",
-              p_boletos: faturado.boletos.map((b) => ({
-                vencimento: b.vencimento,
-                data_compensacao: b.dataCompensacao,
-                valor: round2(b.valor ?? 0),
-                documento: b.documento.trim(),
-              })) as unknown as Json,
-              p_confirmar_duplicidade: confirmarDuplicidade,
-              ...(faturado.emissao ? { p_data_emissao: faturado.emissao } : {}),
-              ...(faturado.notaFiscal.trim() ? { p_nota_fiscal: faturado.notaFiscal.trim() } : {}),
-              ...(faturado.responsavelId ? { p_responsavel_id: faturado.responsavelId } : {}),
-              ...(os.trim() ? { p_os: os.trim() } : {}),
-              ...(descricao.trim() ? { p_descricao: descricao.trim() } : {}),
-              ...(tecnicoId ? { p_tecnico_id: tecnicoId } : {}),
-              ...(observacao.trim() ? { p_observacao: observacao.trim() } : {}),
-              ...(autorizacaoId ? { p_desconto_autorizacao_id: autorizacaoId } : {}),
-            })
-          : await supabase.rpc("caixa_registrar_lancamento", payload);
+        : await supabase.rpc("caixa_registrar_venda", { p_venda: {
+            data, os: os.trim() || null, cliente: cliente.trim() || null, vendedor_id: tecnicoId || null,
+            observacao: observacao.trim() || null, confirmar_duplicidade: confirmarDuplicidade,
+            condicao, pagamentos: payload.p_pagamentos,
+            itens: todosItens.map((item, i) => ({ ...item, desconto: item.desconto ?? 0,
+              custo_mercadoria: item.grupo_receita === "servicos" ? null : item.custo_mercadoria,
+              estoque_item_id: item.estoque_item_id || null,
+              desconto_autorizacao_id: i === 0 ? autorizacaoId : null,
+            })),
+            cliente_cnpj_id: faturado.cliente?.id ?? null, data_emissao: faturado.emissao || null,
+            nota_fiscal: faturado.notaFiscal.trim() || null, responsavel_id: faturado.responsavelId || null,
+            boletos: faturado.boletos.map(b => ({ vencimento: b.vencimento, data_compensacao: b.dataCompensacao, valor: round2(b.valor ?? 0), documento: b.documento.trim() })),
+            comissao_entrega: todosItens.some(i => i.grupo_receita === "servicos") ? comissaoEntrega : { ...COMISSAO_ENTREGA_VAZIA },
+          } as unknown as Json });
       if (error) {
         toast.error("Não foi possível salvar o lançamento. Tente novamente.");
         return;
@@ -543,7 +558,7 @@ export function LancamentoForm({
         return;
       }
       const lancamentoId = (result.id as string | undefined) ?? editing?.id;
-      if (lancamentoId) await salvarComissaoEntrega(lancamentoId);
+      if (editing && lancamentoId) await salvarComissaoEntrega(lancamentoId);
       toast.success(
         editing
           ? "Lançamento atualizado."
@@ -626,11 +641,13 @@ export function LancamentoForm({
               <label className={labelClass}>Categoria da receita *</label>
               <div className="grid grid-cols-3 gap-2">
                 {(Object.keys(GRUPO_RECEITA_LABEL) as GrupoReceita[]).map((g) => (
-                  <button
+                  <Button
                     key={g}
                     type="button"
                     onClick={() => {
                       setGrupo(g);
+                      setCustoMercadoria(null);
+                      setEstoqueId("");
                       const atual = (tiposQuery.data ?? []).find((t) => t.id === tipoId);
                       if (atual?.grupo_receita !== g) setTipoId("");
                     }}
@@ -642,14 +659,14 @@ export function LancamentoForm({
                     )}
                   >
                     {GRUPO_RECEITA_LABEL[g]}
-                  </button>
+                  </Button>
                 ))}
               </div>
               <p className="mt-1 text-[11px] text-muted-foreground">
                 {grupoAtual === "servicos"
                   ? "Entra no Faturamento Total e na Meta de Serviços."
                   : grupoAtual
-                    ? "Entra no Faturamento Total. Não entra na Meta de Serviços."
+                    ? "Entra na meta desta linha e no Faturamento Total."
                     : "Escolha onde este valor será contabilizado."}
               </p>
             </div>
@@ -720,6 +737,13 @@ export function LancamentoForm({
             </div>
           </div>
 
+          {alertaDescricao && !editing && <p role="alert" className="mt-2 text-sm text-destructive">{alertaDescricao}</p>}
+          {!editing && grupoAtual && grupoAtual !== "servicos" && <div className="mt-3"><CustoMercadoriaFields custo={custoMercadoria} estoqueId={estoqueId} estoque={estoqueQuery.data ?? []} onChange={(v,id) => { setCustoMercadoria(v); setEstoqueId(id); }} /></div>}
+          {!editing && <div className="mt-4 space-y-4">
+            {extras.map((item, indice) => <ItemVendaFields key={item.chave} item={item} indice={indice+2} tipos={tiposQuery.data ?? []} estoque={estoqueQuery.data ?? []} onChange={patch => setExtras(v => v.map(i => i.chave === item.chave ? {...i,...patch} : i))} onRemove={() => setExtras(v => v.filter(i => i.chave!==item.chave))} />)}
+            <Button variant="outline" onClick={() => setExtras(v => [...v, { chave: rowKey++, grupo_receita: grupoAtual === "servicos" ? "acessorios" : "servicos", tipo_receita_id: "", descricao: "", valor_bruto: null, desconto: null, custo_mercadoria: null, estoque_item_id: "" }])}><Plus className="size-4" /> Adicionar item à venda</Button>
+          </div>}
+          {extras.length > 0 && <p className="mt-2 text-xs font-medium text-muted-foreground">Venda combinada · {todosItens.length} itens · um único pagamento da venda</p>}
           <div className="mt-2 flex items-center justify-between rounded-lg bg-secondary px-4 py-3">
             <span className="text-sm font-medium text-secondary-foreground">Valor final</span>
             <span
@@ -1027,13 +1051,13 @@ export function LancamentoForm({
                 <div>
                   <dt className="text-muted-foreground">Valor bruto</dt>
                   <dd className="font-medium text-foreground">
-                    {formatCurrencyBRL(valorBruto ?? 0)}
+                    {formatCurrencyBRL(brutoVenda)}
                   </dd>
                 </div>
                 <div>
                   <dt className="text-muted-foreground">(−) Desconto</dt>
                   <dd className="font-medium text-foreground">
-                    {formatCurrencyBRL(desconto ?? 0)}
+                    {formatCurrencyBRL(descontoVenda)}
                   </dd>
                 </div>
                 <div>
@@ -1049,12 +1073,13 @@ export function LancamentoForm({
           </div>
           )}
 
-          <ComissaoEntregaSection
+          {extras.length > 0 && !ehFaturado && diferenca === 0 && valorFinal>0 && <section className="mt-3 space-y-1 border-t border-border pt-3" aria-label="Divisão dos pagamentos"><h3 className="text-sm font-semibold">Divisão por item</h3>{ratearPagamentos(todosItens.map(i => round2((i.valor_bruto ?? 0)-(i.desconto ?? 0))), rows.filter(r => r.forma_pagamento_id && (r.valor ?? 0)>0).map(r => r.valor ?? 0)).map((pagamentos, i) => <p key={i} className="flex justify-between gap-2 text-xs"><span>{i+1}. {todosItens[i]?.descricao || GRUPO_RECEITA_LABEL[todosItens[i]?.grupo_receita ?? "servicos"]}</span><span className="text-right tabular-nums">{pagamentos.map(v => formatCurrencyBRL(v)).join(" + ")}</span></p>)}</section>}
+          {todosItens.some(i => i.grupo_receita === "servicos") && <ComissaoEntregaSection
             valor={comissaoEntrega}
             onChange={(patch) => setComissaoEntrega((prev) => ({ ...prev, ...patch }))}
             config={configCeQuery.data}
             entregadores={entregadoresQuery.data ?? []}
-          />
+          />}
 
           <div className="mt-4">
             <label htmlFor="cx-obs" className={labelClass}>

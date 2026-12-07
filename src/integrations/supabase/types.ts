@@ -233,10 +233,12 @@ export type Database = {
           condicao_recebimento: string
           created_at: string
           created_by: string | null
+          custo_mercadoria: number | null
           data_lancamento: string
           desconto: number
           desconto_autorizacao_id: string | null
           descricao: string | null
+          estoque_item_id: string | null
           grupo_classificado_em: string | null
           grupo_classificado_por: string | null
           grupo_receita: Database["public"]["Enums"]["grupo_receita"] | null
@@ -255,6 +257,7 @@ export type Database = {
           updated_by: string | null
           valor_bruto: number
           valor_final: number | null
+          venda_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -265,10 +268,12 @@ export type Database = {
           condicao_recebimento?: string
           created_at?: string
           created_by?: string | null
+          custo_mercadoria?: number | null
           data_lancamento?: string
           desconto?: number
           desconto_autorizacao_id?: string | null
           descricao?: string | null
+          estoque_item_id?: string | null
           grupo_classificado_em?: string | null
           grupo_classificado_por?: string | null
           grupo_receita?: Database["public"]["Enums"]["grupo_receita"] | null
@@ -287,6 +292,7 @@ export type Database = {
           updated_by?: string | null
           valor_bruto: number
           valor_final?: never
+          venda_id?: string | null
         }
         Update: {
           alerta_duplicidade?: boolean
@@ -296,10 +302,12 @@ export type Database = {
           condicao_recebimento?: string
           created_at?: string
           created_by?: string | null
+          custo_mercadoria?: number | null
           data_lancamento?: string
           desconto?: number
           desconto_autorizacao_id?: string | null
           descricao?: string | null
+          estoque_item_id?: string | null
           grupo_classificado_em?: string | null
           grupo_classificado_por?: string | null
           grupo_receita?: Database["public"]["Enums"]["grupo_receita"] | null
@@ -318,6 +326,7 @@ export type Database = {
           updated_by?: string | null
           valor_bruto?: number
           valor_final?: never
+          venda_id?: string | null
         }
         Relationships: [
           {
@@ -339,6 +348,13 @@ export type Database = {
             columns: ["desconto_autorizacao_id"]
             isOneToOne: false
             referencedRelation: "descontos_autorizacoes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "caixa_lancamentos_estoque_item_id_fkey"
+            columns: ["estoque_item_id"]
+            isOneToOne: false
+            referencedRelation: "estoque_itens"
             referencedColumns: ["id"]
           },
           {
@@ -454,6 +470,7 @@ export type Database = {
           taxa_vigencia_inicio: string | null
           valor: number
           valor_liquido: number | null
+          venda_pagamento_ordem: number | null
         }
         ComputedFields: never
         Insert: {
@@ -479,6 +496,7 @@ export type Database = {
           taxa_vigencia_inicio?: string | null
           valor: number
           valor_liquido?: never
+          venda_pagamento_ordem?: number | null
         }
         Update: {
           adquirente?: string | null
@@ -503,6 +521,7 @@ export type Database = {
           taxa_vigencia_inicio?: string | null
           valor?: number
           valor_liquido?: never
+          venda_pagamento_ordem?: number | null
         }
         Relationships: [
           {
@@ -2951,6 +2970,7 @@ export type Database = {
           descricao: string
           fornecedor_id: string | null
           id: string
+          linha_negocio: string | null
           motivo_cancelamento: string | null
           motivo_reclassificacao: string | null
           natureza: Database["public"]["Enums"]["despesa_natureza"]
@@ -2982,6 +3002,7 @@ export type Database = {
           descricao: string
           fornecedor_id?: string | null
           id?: string
+          linha_negocio?: string | null
           motivo_cancelamento?: string | null
           motivo_reclassificacao?: string | null
           natureza?: Database["public"]["Enums"]["despesa_natureza"]
@@ -3012,6 +3033,7 @@ export type Database = {
           descricao?: string
           fornecedor_id?: string | null
           id?: string
+          linha_negocio?: string | null
           motivo_cancelamento?: string | null
           motivo_reclassificacao?: string | null
           natureza?: Database["public"]["Enums"]["despesa_natureza"]
@@ -4417,6 +4439,7 @@ export type Database = {
           data_fim: string
           data_inicio: string
           id: string
+          linha_negocio: Database["public"]["Enums"]["grupo_receita"] | null
           nome: string
           observacao: string | null
           periodo_tipo: string
@@ -4437,6 +4460,7 @@ export type Database = {
           data_fim: string
           data_inicio: string
           id?: string
+          linha_negocio?: Database["public"]["Enums"]["grupo_receita"] | null
           nome: string
           observacao?: string | null
           periodo_tipo?: string
@@ -4455,6 +4479,7 @@ export type Database = {
           data_fim?: string
           data_inicio?: string
           id?: string
+          linha_negocio?: Database["public"]["Enums"]["grupo_receita"] | null
           nome?: string
           observacao?: string | null
           periodo_tipo?: string
@@ -6377,6 +6402,10 @@ export type Database = {
       }
     }
     Functions: {
+      _dias_operacionais: {
+        Args: { p_from: string; p_to: string }
+        Returns: number
+      }
       _fin_contas_fixas_gerar: {
         Args: { p_competencia: string; p_responsavel: string }
         Returns: Json
@@ -6384,6 +6413,10 @@ export type Database = {
       _folha_comissoes_custo: {
         Args: { p_from: string; p_origem: string; p_to: string }
         Returns: number
+      }
+      _receitas_linhas: {
+        Args: { p_from: string; p_to: string }
+        Returns: Json
       }
       _resumo_calcular: {
         Args: { p_fim: string; p_inicio: string }
@@ -6663,6 +6696,7 @@ export type Database = {
         }
         Returns: Json
       }
+      caixa_registrar_venda: { Args: { p_venda: Json }; Returns: Json }
       clientes_cnpj_salvar: {
         Args: {
           p_cnpj: string
@@ -7379,6 +7413,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      faturamento_por_linha: {
+        Args: { p_from: string; p_to: string }
+        Returns: Json
+      }
       fin_categoria_natureza_salvar: {
         Args: {
           p_id: string
@@ -7458,6 +7496,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      fin_despesa_linha: { Args: { p_despesa: Json }; Returns: Json }
       fin_despesa_rapida: {
         Args: {
           p_categoria_id: string
@@ -7670,6 +7709,7 @@ export type Database = {
         Returns: Json
       }
       localizacoes_expurgar: { Args: { p_dias?: number }; Returns: number }
+      meta_linha_salvar: { Args: { p_meta: Json }; Returns: Json }
       metas_classificar_projecao: {
         Args: { p_percentual: number }
         Returns: string
@@ -7725,6 +7765,7 @@ export type Database = {
         Returns: Json
       }
       metas_painel: { Args: { p_from: string; p_to: string }; Returns: Json }
+      metas_por_linha: { Args: { p_ref?: string }; Returns: Json }
       metas_principal_resumo: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -7897,6 +7938,13 @@ export type Database = {
           p_max: number
         }
         Returns: boolean
+      }
+      receita_descricao_alerta: {
+        Args: {
+          p_descricao: string
+          p_grupo: Database["public"]["Enums"]["grupo_receita"]
+        }
+        Returns: string
       }
       reference_module_access: {
         Args: { p_modules: string[] }

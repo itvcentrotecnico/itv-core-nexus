@@ -7,7 +7,6 @@ import type { CaixaIndicadores } from "@/lib/caixa";
 import { formatCurrencyBRL, todayManausISO } from "@/lib/format";
 import {
   FAIXA_LABEL,
-  METAS_PADRAO,
   RITMO_LABEL,
   SEMAFORO_LABEL,
   calcularProjecao,
@@ -15,6 +14,8 @@ import {
   type Semaforo,
 } from "@/lib/projecao";
 import { cn } from "@/lib/utils";
+import { MetasLinhasBarras } from "./metas-linhas";
+import type { MetasLinhas } from "@/lib/linhas-negocio";
 
 function iso(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -111,28 +112,12 @@ export function ProjecaoMesCard() {
     },
   });
 
-  // Metas do mês corrente, cadastradas em metas_empresa (repetem todo mês).
-  // Sem cadastro (ou sem permissão de leitura), cai no padrão 120K/125K/130K.
-  const metasQuery = useQuery({
-    queryKey: ["projecao-metas", inicioMes],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("metas_empresa")
-        .select("nome, valor_alvo")
-        .eq("tipo", "faturamento")
-        .eq("data_inicio", inicioMes);
-      if (error) throw error;
-      const metas = { ...METAS_PADRAO };
-      for (const row of data ?? []) {
-        const valor = Number(row.valor_alvo);
-        if (!Number.isFinite(valor) || valor <= 0) continue;
-        if (row.nome.startsWith("Piso")) metas.piso = valor;
-        else if (row.nome.startsWith("Desafio")) metas.desafio = valor;
-        else if (row.nome.startsWith("Meta")) metas.meta = valor;
-      }
-      return metas as MetasFaturamento;
-    },
-  });
+  const metasQuery = useQuery({ queryKey: ["projecao-metas-linhas", inicioMes, hojeIso], queryFn: async () => {
+    const { data, error } = await supabase.rpc("metas_por_linha", { p_ref: hojeIso });
+    if (error) throw error;
+    return data as unknown as MetasLinhas;
+  } });
+  const metas: MetasFaturamento = { piso: metasQuery.data?.piso ?? 0, meta: metasQuery.data?.linhas.find(l => l.linha === "total")?.meta ?? 0, desafio: metasQuery.data?.desafio ?? 0 };
 
   const ind = mesQuery.data;
   const semanaInd = semanaQuery.data;
@@ -140,30 +125,29 @@ export function ProjecaoMesCard() {
   const p = useMemo(
     () =>
       calcularProjecao({
-        // Meta de Serviços: somente receitas classificadas como SERVIÇOS.
-        faturamento: ind?.ok ? (ind.receita_servicos ?? 0) : 0,
-        ticketMedio: ind?.ok ? (ind.ticket_medio_servicos ?? 0) : 0,
+        faturamento: ind?.ok ? (ind.faturamento_final ?? 0) : 0,
+        ticketMedio: ind?.ok ? (ind.ticket_medio ?? 0) : 0,
         hoje,
-        realizadoSemana: semanaInd?.ok ? (semanaInd.receita_servicos ?? 0) : null,
-        metas: metasQuery.data ?? METAS_PADRAO,
+        realizadoSemana: semanaInd?.ok ? (semanaInd.faturamento_final ?? 0) : null,
+        metas,
       }),
     [ind, semanaInd, hoje, metasQuery.data],
   );
 
   if (mesQuery.isLoading) {
     return (
-      <div className="rounded-xl border border-border bg-card p-5 text-sm text-muted-foreground">
+      <div className="rounded-lg border border-border bg-card p-5 text-sm text-muted-foreground">
         Carregando a projeção do mês…
       </div>
     );
   }
 
   return (
-    <div className="rounded-xl border border-border bg-card p-5">
+    <div className="rounded-lg border border-border bg-card p-5">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
         <div className="min-w-0">
           <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            Meta de Serviços
+            Meta Total ITV
           </p>
           <h2 className="font-display text-lg font-bold text-card-foreground">
             Projeção de {MESES[hoje.getMonth()]}
@@ -184,81 +168,14 @@ export function ProjecaoMesCard() {
         {formatCurrencyBRL(p.faturamento)}
       </p>
       <p className="mt-1 text-xs text-muted-foreground">
-        Realizado em Serviços · faltam{" "}
+        Realizado Total ITV · faltam{" "}
         {formatCurrencyBRL(Math.max(p.metas.piso - p.faturamento, 0))} para o piso ·{" "}
         {fmtDias(p.diasDecorridos)} dias operacionais decorridos
       </p>
-      {ind?.ok && (
-        <div className="mt-3 rounded-lg border border-border bg-background p-3 text-xs">
-          <p className="font-semibold uppercase tracking-wide text-muted-foreground">
-            Outras receitas (fora da meta)
-          </p>
-          <div className="mt-1 flex justify-between">
-            <span>Acessórios</span>
-            <span className="font-medium">{formatCurrencyBRL(ind.receita_acessorios ?? 0)}</span>
-          </div>
-          <div className="flex justify-between">
-            <span>Venda de TVs</span>
-            <span className="font-medium">{formatCurrencyBRL(ind.receita_venda_tv ?? 0)}</span>
-          </div>
-          {(ind.receita_sem_classificacao ?? 0) > 0 && (
-            <div className="flex justify-between text-destructive">
-              <span>Aguardando classificação</span>
-              <span className="font-medium">
-                {formatCurrencyBRL(ind.receita_sem_classificacao ?? 0)}
-              </span>
-            </div>
-          )}
-          <div className="mt-1 flex justify-between border-t border-border pt-1 font-semibold">
-            <span>Faturamento Total ITV</span>
-            <span>{formatCurrencyBRL(ind.faturamento_final)}</span>
-          </div>
-        </div>
-      )}
-
-      {/* 2. Progresso até o desafio */}
-      <div className="mt-4">
-        <div className="flex items-center justify-between text-xs text-muted-foreground">
-          <span>
-            {formatCurrencyBRL(p.faturamento)} / {formatCurrencyBRL(p.metas.desafio)}
-          </span>
-          <span className="font-semibold text-foreground">
-            {p.progresso.toFixed(0)}% alcançado
-          </span>
-        </div>
-        <div className="relative mt-2 h-3 w-full overflow-hidden rounded-full bg-background">
-          <div
-            className="h-full rounded-full bg-primary transition-all"
-            style={{ width: `${p.progresso}%` }}
-          />
-          {p.marcos.map((m) => (
-            <span
-              key={m.valor}
-              className={cn(
-                "absolute top-0 h-3 w-0.5",
-                m.atingido ? "bg-primary-foreground/70" : "bg-border",
-              )}
-              style={{ left: `${m.posicao}%` }}
-              aria-hidden="true"
-            />
-          ))}
-        </div>
-        <ul className="mt-2 flex flex-wrap gap-1.5">
-          {p.marcos.map((m) => (
-            <li
-              key={m.valor}
-              className={cn(
-                "rounded-full border px-2 py-0.5 text-[10px] font-medium",
-                m.atingido
-                  ? "border-primary/40 bg-primary/10 text-primary"
-                  : "border-border text-muted-foreground",
-              )}
-            >
-              {m.atingido ? "✓ " : ""}
-              {(m.valor / 1000).toFixed(0)}K
-            </li>
-          ))}
-        </ul>
+      <div className="mt-5">
+        {metasQuery.data?.ok && <MetasLinhasBarras dados={metasQuery.data} />}
+        {metasQuery.isLoading && <div className="h-32 animate-pulse bg-muted" />}
+        {(metasQuery.error || (metasQuery.data && !metasQuery.data.ok)) && <p className="text-sm text-destructive">Não foi possível carregar as metas por linha.</p>}
       </div>
 
       <div className="mt-4 grid gap-3 lg:grid-cols-2">

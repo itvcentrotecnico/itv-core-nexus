@@ -8,6 +8,7 @@ import { inputClass, labelClass } from "@/lib/caixa";
 import type { FaixasProjecao, MetaEmpresaDetalhe, MetaTipo, MetasRpcResult } from "@/lib/metas";
 import { TIPO_META_EMPRESA_LABEL, TIPO_META_FONTE } from "@/lib/metas";
 import { rpcMetas } from "@/components/metas/shared";
+import { LINHAS, LINHA_LABEL } from "@/lib/linhas-negocio";
 
 export interface MetaPrefill {
   valor_alvo: number;
@@ -31,6 +32,7 @@ export function MetaFormDialog({ open, onOpenChange, meta, prefill }: Props) {
   const [salvando, setSalvando] = useState(false);
   const [form, setForm] = useState({
     nome: "",
+    linha_negocio: "",
     tipo: "faturamento" as MetaTipo,
     periodo_tipo: "mensal" as "semanal" | "mensal" | "personalizado",
     data_inicio: "",
@@ -45,6 +47,7 @@ export function MetaFormDialog({ open, onOpenChange, meta, prefill }: Props) {
     if (meta) {
       setForm({
         nome: meta.nome,
+        linha_negocio: meta.linha_negocio ?? "",
         tipo: meta.tipo,
         periodo_tipo: meta.periodo_tipo,
         data_inicio: meta.data_inicio,
@@ -59,6 +62,7 @@ export function MetaFormDialog({ open, onOpenChange, meta, prefill }: Props) {
       const last = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
       setForm({
         nome: "",
+        linha_negocio: "",
         tipo: "faturamento",
         periodo_tipo: prefill?.periodo_tipo ?? "mensal",
         data_inicio: prefill?.data_inicio ?? `${mes}-01`,
@@ -91,23 +95,19 @@ export function MetaFormDialog({ open, onOpenChange, meta, prefill }: Props) {
 
     setSalvando(true);
     try {
-      const r = await rpcMetas<MetasRpcResult>("metas_empresa_registrar", {
-        p_id: meta?.id ?? null,
-        p_nome: form.nome.trim(),
-        p_tipo: form.tipo,
-        p_periodo_tipo: form.periodo_tipo,
-        p_data_inicio: form.data_inicio,
-        p_data_fim: form.data_fim,
-        p_valor_alvo: valor,
-        p_principal: form.principal,
-        p_observacao: form.observacao.trim() || null,
-      });
+      const r = await rpcMetas<MetasRpcResult>("meta_linha_salvar", { p_meta: {
+        id: meta?.id ?? null, nome: form.nome.trim(), tipo: form.tipo,
+        periodo_tipo: form.periodo_tipo, data_inicio: form.data_inicio, data_fim: form.data_fim,
+        valor_alvo: valor, principal: form.principal, observacao: form.observacao.trim() || null,
+        linha_negocio: form.tipo === "faturamento" && form.periodo_tipo === "mensal" ? form.linha_negocio || null : null,
+      } });
       if (!r.ok) {
         toast.error(r.message ?? "Não foi possível salvar a meta.");
         return;
       }
       toast.success(meta ? "Meta atualizada." : "Meta criada.");
       await qc.invalidateQueries({ queryKey: ["metas"] });
+      await qc.invalidateQueries({ queryKey: ["projecao-metas-linhas"] });
       onOpenChange(false);
     } catch (e) {
       toast.error(mensagemErro(e, "Erro ao salvar a meta."));
@@ -179,6 +179,7 @@ export function MetaFormDialog({ open, onOpenChange, meta, prefill }: Props) {
               </select>
             </div>
           </div>
+          {form.tipo === "faturamento" && form.periodo_tipo === "mensal" && <div><label className={labelClass} htmlFor="meta-linha">Linha de negócio</label><select id="meta-linha" className={inputClass} value={form.linha_negocio} onChange={e => setForm(f => ({...f,linha_negocio:e.target.value}))}><option value="">Total ITV</option>{LINHAS.map(g => <option key={g} value={g}>{LINHA_LABEL[g]}</option>)}</select></div>}
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className={labelClass} htmlFor="meta-ini">

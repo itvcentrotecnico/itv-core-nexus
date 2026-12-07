@@ -73,6 +73,7 @@ function CaixaPage() {
   const refresh = () => {
     void queryClient.invalidateQueries({ queryKey: ["caixa"] });
     void queryClient.invalidateQueries({ queryKey: ["dashboard-indicadores"] });
+    for (const key of ["financeiro", "receitas-linhas", "projecao-mes", "projecao-semana", "projecao-metas-linhas", "dashboard-meta-principal", "metas", "modo-tv"]) void queryClient.invalidateQueries({ queryKey: [key] });
   };
 
   const podeVer = can("caixa", "visualizar");

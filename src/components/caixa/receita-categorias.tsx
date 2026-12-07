@@ -8,6 +8,7 @@ import { formatCurrencyBRL, formatDateOnlyISO } from "@/lib/format";
 import { mensagemErro } from "@/lib/erros";
 
 interface Linha {
+  liquida_conta_receber_id?: string | null;
   status: string;
   valor_final: number;
   grupo_receita?: GrupoReceita | null;
@@ -18,7 +19,7 @@ export function ReceitaCategorias({ lancamentos }: { lancamentos: Linha[] }) {
   const t = useMemo(() => {
     const r = { total: 0, servicos: 0, acessorios: 0, venda_tv: 0, sem: 0 };
     for (const l of lancamentos) {
-      if (l.status !== "ativo") continue;
+      if (l.status !== "ativo" || l.liquida_conta_receber_id) continue;
       r.total += l.valor_final;
       if (l.grupo_receita) r[l.grupo_receita] += l.valor_final;
       else r.sem += l.valor_final;
@@ -101,7 +102,7 @@ export function RevisaoClassificacao() {
     }
     setClassificados((prev) => new Set(prev).add(id));
     toast.success(`Classificado como ${GRUPO_RECEITA_LABEL[grupo]}.`);
-    const keys = ["caixa", "dashboard-indicadores", "dashboard-meta-principal", "projecao-mes", "projecao-semana", "projecao-metas"];
+    const keys = ["caixa", "dashboard-indicadores", "dashboard-meta-principal", "projecao-mes", "projecao-semana", "projecao-metas-linhas", "receitas-linhas"];
     for (const k of keys) void qc.invalidateQueries({ queryKey: [k] });
   }
 
@@ -114,8 +115,7 @@ export function RevisaoClassificacao() {
         Revisão de classificação — {itens.length} receita(s)
       </p>
       <p className="mt-1 text-xs text-muted-foreground">
-        Lançamentos antigos do tipo "Outros". Defina a categoria de cada um — só Serviços contam na
-        Meta de Serviços.
+        Lançamentos antigos do tipo "Outros" aguardam classificação autorizada da Gerência. Cada receita conta na meta da sua linha e no total ITV.
       </p>
       <ul className="mt-3 divide-y divide-border">
         {itens.map((i) => (

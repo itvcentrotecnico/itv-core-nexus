@@ -50,6 +50,7 @@ export interface ModoTvTecnico {
 }
 
 export interface ModoTvIndicadores {
+  metas_linhas?: import("./linhas-negocio").MetasLinhas;
   ok: boolean;
   code?: string;
   referencia: string;

@@ -13,6 +13,7 @@ import {
   rpcRel,
 } from "@/components/relatorios/shared";
 import { RankingBarras } from "@/components/relatorios/shared";
+import { ReceitasLinhas } from "@/components/financeiro/receitas-linhas";
 
 /** Aba Faturamento: resumo, por dia, por semana, por mês, médias e comparação. */
 export function FaturamentoTab({
@@ -54,6 +55,7 @@ export function FaturamentoTab({
 
   return (
     <div className="space-y-8">
+      <ReceitasLinhas from={range.from} to={range.to} />
       <SecaoRel
         titulo="Resumo do período"
         descricao="Fonte: Caixa Diário (lançamentos ativos). Ticket médio de OS = receita final ÷ OS faturadas."

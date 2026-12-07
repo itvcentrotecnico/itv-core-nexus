@@ -12,6 +12,7 @@ import { todayManausISO } from "@/lib/format";
 import { lerPreferenciasLancamento, salvarPreferenciasLancamento } from "@/lib/financeiro-prefs";
 import { rpcFin, useFinanceiroRefs } from "./shared";
 import { useContasBancarias } from "./conferencia-tab";
+import { LINHAS, LINHA_LABEL } from "@/lib/linhas-negocio";
 
 export function DespesaRapidaDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const qc = useQueryClient();
@@ -26,7 +27,7 @@ export function DespesaRapidaDialog({ open, onClose }: { open: boolean; onClose:
       return data ?? [];
     },
   });
-  const [f, setF] = useState({ descricao: "", data: todayManausISO(), categoria: "", centro: "", forma: "", conta: "", paga: true, vencimento: "", os: "", tipo: "" });
+  const [f, setF] = useState({ descricao: "", linha: "geral", data: todayManausISO(), categoria: "", centro: "", forma: "", conta: "", paga: true, vencimento: "", os: "", tipo: "" });
   const [valor, setValor] = useState<number | null>(null);
   const [foto, setFoto] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
@@ -51,23 +52,14 @@ export function DespesaRapidaDialog({ open, onClose }: { open: boolean; onClose:
         const up = await supabase.storage.from("financeiro-comprovantes").upload(path, foto, { contentType: foto.type });
         if (up.error) throw new Error("Falha ao enviar o comprovante: " + up.error.message);
       }
-      await rpcFin("fin_despesa_rapida", {
-        p_descricao: f.descricao,
-        p_valor: valor,
-        p_data: f.data,
-        p_categoria_id: f.categoria,
-        p_subcategoria_id: null,
-        p_centro_custo_id: f.centro || null,
-        p_fornecedor_id: null,
-        p_paga: f.paga,
-        p_forma_pagamento_id: f.paga ? f.forma || null : null,
-        p_vencimento: f.paga ? null : f.vencimento || null,
-        p_conta_bancaria_id: f.conta || null,
-        p_comprovante_path: path,
-        p_os: f.os || null,
-        p_tipo_custo_id: f.os ? f.tipo || null : null,
-        p_observacao: null,
-      });
+      await rpcFin("fin_despesa_linha", { p_despesa: {
+        descricao: f.descricao, valor, data: f.data, categoria_id: f.categoria,
+        subcategoria_id: null, centro_custo_id: f.centro || null, fornecedor_id: null,
+        paga: f.paga, forma_pagamento_id: f.paga ? f.forma || null : null,
+        vencimento: f.paga ? null : f.vencimento || null, conta_bancaria_id: f.conta || null,
+        comprovante_path: path, os: f.os || null, tipo_custo_id: f.os ? f.tipo || null : null,
+        observacao: null, linha_negocio: f.os ? "servicos" : f.linha,
+      } });
       salvarPreferenciasLancamento({ categoriaId: f.categoria, centroCustoId: f.centro, formaId: f.forma, contaBancariaId: f.conta });
       toast.success(f.paga ? "Despesa paga registrada." : "Despesa registrada e conta a pagar criada.");
       void qc.invalidateQueries({ queryKey: ["financeiro"] });
@@ -94,6 +86,7 @@ export function DespesaRapidaDialog({ open, onClose }: { open: boolean; onClose:
           <div><label className={labelClass} htmlFor="dr-cat">Categoria *</label><select id="dr-cat" className={inputClass} value={f.categoria} onChange={(e) => set("categoria", e.target.value)}><option value="">Selecione</option>{r?.categorias.filter((c) => c.ativo).map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}</select></div>
           {f.categoria && r?.categorias.find((c) => c.id === f.categoria)?.padrao_natureza === "fixa" && <p className="rounded-md bg-secondary p-3 text-xs text-muted-foreground sm:col-span-2">Esta categoria normalmente é fixa. O lançamento manual entra como variável; se necessário, reclassifique depois com um motivo.</p>}
           <div><label className={labelClass} htmlFor="dr-cc">Centro de custo</label><select id="dr-cc" className={inputClass} value={f.centro} onChange={(e) => set("centro", e.target.value)}><option value="">—</option>{r?.centros.filter((c) => c.ativo).map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}</select></div>
+          <div className="sm:col-span-2"><label className={labelClass} htmlFor="dr-linha">Linha de negócio (opcional)</label><select id="dr-linha" className={inputClass} value={f.os ? "servicos" : f.linha} disabled={!!f.os} onChange={e => set("linha",e.target.value)}><option value="geral">Geral — empresa</option>{LINHAS.map(g => <option key={g} value={g}>{LINHA_LABEL[g]}</option>)}</select></div>
           <div className="flex gap-4 text-sm sm:col-span-2"><label className="flex min-h-11 items-center gap-2"><input type="radio" checked={f.paga} onChange={() => set("paga", true)} /> Paga agora</label><label className="flex min-h-11 items-center gap-2"><input type="radio" checked={!f.paga} onChange={() => set("paga", false)} /> A prazo</label></div>
           {f.paga ? <div><label className={labelClass} htmlFor="dr-forma">Forma de pagamento</label><select id="dr-forma" className={inputClass} value={f.forma} onChange={(e) => set("forma", e.target.value)}><option value="">—</option>{r?.formas.map((x) => <option key={x.id} value={x.id}>{x.nome}</option>)}</select></div> : <div><label className={labelClass} htmlFor="dr-venc">Vencimento *</label><input id="dr-venc" type="date" className={inputClass} value={f.vencimento} onChange={(e) => set("vencimento", e.target.value)} /></div>}
           <div><label className={labelClass} htmlFor="dr-conta">Conta</label><select id="dr-conta" className={inputClass} value={f.conta} onChange={(e) => set("conta", e.target.value)}><option value="">—</option>{(contas.data ?? []).filter((c) => c.ativo).map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}</select></div>

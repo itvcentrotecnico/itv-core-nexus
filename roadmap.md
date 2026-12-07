@@ -70,3 +70,9 @@
 - [x] Integrar salários, conta de saída, comprovantes e adiantamentos nas telas existentes
 - [x] Integrar Hoje, Fluxo, DRE e relatório de custo de pessoal sem duplicidade
 - [x] Validar regras em transações desfeitas e telas autenticadas em 390px e 1280px; pagamentos preparados com exemplos visuais, sem gravar dados reais
+
+## Receitas por linha de negócio
+- [x] Implementar venda combinada, rateio de pagamentos/taxas e custo de mercadoria sem alterar lançamentos antigos
+- [x] Separar DRE e relatórios por Serviços, Venda de TVs e Acessórios; manter despesas gerais e folha na empresa
+- [x] Cadastrar metas RD-002 de dezembro e integrar quatro barras no Dashboard e Modo TV
+- [x] Testar totais de novembro, boleto, rateios e metas; validar em 390px e 1280px

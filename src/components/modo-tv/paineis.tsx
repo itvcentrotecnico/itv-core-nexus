@@ -6,6 +6,7 @@ import type { EquipeExternaTv } from "@/lib/equipe-externa";
 import { STATUS_RITMO_LABEL, nomeCurto, percentualTecnico } from "@/lib/modo-tv";
 import { cn } from "@/lib/utils";
 import logoWhite from "@/assets/itv-logo-white.png.asset.json";
+import { LINHA_LABEL } from "@/lib/linhas-negocio";
 
 /* ---------- Blocos base, dimensionados para leitura de 3 a 8 metros ---------- */
 
@@ -170,7 +171,11 @@ export function TelaMeta({ d, config }: { d: ModoTvIndicadores; config: ModoTvCo
 
       {config.mostrar_meta && (
         <CardTv titulo="Meta ITV do Mês" className="col-span-7 row-span-3 justify-center" destaque>
-          {meta ? (
+          {d.metas_linhas?.ok ? (
+            <div className="grid min-h-0 gap-2">
+              {d.metas_linhas.linhas.map(l => <div key={l.linha} className="space-y-1"><div className="flex flex-wrap justify-between gap-1 text-sm"><strong>{LINHA_LABEL[l.linha]}</strong><span className="text-right tabular-nums">{formatCurrencyBRL(l.realizado)} / {l.meta === null ? "Sem meta" : formatCurrencyBRL(l.meta)}</span></div><div className="h-2 overflow-hidden rounded-full bg-muted"><div className="h-full bg-primary" style={{width:`${Math.min(l.percentual ?? 0,100)}%`}} /></div><p className="text-right text-xs tabular-nums">{l.percentual?.toFixed(1).replace(".",",") ?? "—"}% · Faltam {formatCurrencyBRL(l.gap ?? 0)} · {formatCurrencyBRL(l.ritmo_dia_util ?? 0)}/dia útil</p></div>)}
+            </div>
+          ) : meta ? (
             <>
               <div className="flex items-end justify-between">
                 <ValorGigante valor={`${pct.toFixed(1).replace(".", ",")}%`} tom={tomMeta} />

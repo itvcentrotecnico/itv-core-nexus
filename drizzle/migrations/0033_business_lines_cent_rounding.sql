@@ -1,0 +1,1 @@
+DO $$ DECLARE d text; BEGIN d:=pg_get_functiondef('public.caixa_registrar_venda(jsonb)'::regprocedure); d:=replace(d,'trunc(valor*pesos[i]/total,2)','round(valor*pesos[i]/total,2)'); EXECUTE d; END $$;

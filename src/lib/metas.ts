@@ -17,6 +17,7 @@ export type StatusProjecao = "acima" | "no_ritmo" | "atencao" | "critico";
 export type MetaUnidade = "BRL" | "quantidade";
 
 export interface MetaEmpresaDetalhe {
+  linha_negocio?: import("./caixa").GrupoReceita | null;
   id: string;
   nome: string;
   tipo: MetaTipo;

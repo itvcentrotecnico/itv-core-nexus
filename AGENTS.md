@@ -18,3 +18,5 @@
 - Payroll reuses existing folha RPCs and reference-linked commission rows; completion and reversal synchronize only commissions settled by payroll in the same transaction. Why: prevent double payments and preserve externally paid commissions.
 - Payroll cash movements use folha_pagamentos and bank-linked advances; DRE uses net payments by competency and allocates imported paid commissions out of separate commission costs. Why: show actual payroll cost without counting commissions twice.
 - Payroll integration reads use a permission-checked monthly RPC and restrictive role policies; payroll receipts use the existing private financial bucket. Why: avoid exposing salaries or adding parallel payroll structures.
+- Combined sales reuse existing Caixa RPCs in one transaction, preserve item/payment cent totals and fee totals, and use a sale UUID without changing history. Why: avoid parallel receivable flows and partially saved sales.
+- Business-line revenue and goal reads share permission-checked SQL sources; DRE preserves payroll recognition and keeps company expenses unallocated. Why: consistent totals without exposing payroll or merchandise costs to public reports.

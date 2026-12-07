@@ -8,6 +8,7 @@ import { fimDoMesISO } from "@/lib/financeiro-ui";
 import { cn } from "@/lib/utils";
 import { rpcFin } from "./shared";
 import { FinanceiroEmpty, FinanceiroError, FinanceiroLoading, KpiCard } from "./ui";
+import { ReceitasLinhas } from "./receitas-linhas";
 
 const money = (n: number | null | undefined) => formatCurrencyBRL(Number(n ?? 0));
 
@@ -28,6 +29,7 @@ export function VisaoGeralTab() {
       </div>
       {indQuery.isLoading && <FinanceiroLoading linhas={2} />}
       {indQuery.error && <FinanceiroError mensagem={(indQuery.error as Error).message} onRetry={() => void indQuery.refetch()} />}
+      <ReceitasLinhas from={from} to={to} />
       {ind && (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           <KpiCard label="Receita Líquida" value={money(ind.receita_liquida)} sub="Caixa no período" />
@@ -44,7 +46,7 @@ export function VisaoGeralTab() {
         </div>
       )}
       {!indQuery.isLoading && !indQuery.error && !ind && <FinanceiroEmpty titulo="Sem indicadores neste mês" descricao="Escolha outra competência ou tente carregar novamente." acao="Tentar de novo" onAcao={() => void indQuery.refetch()} />}
-      <p className="text-xs text-muted-foreground">Resultado Operacional = Receita − Custos − Comissões − Despesas − Folha Gerencial. Metas entram em etapa futura.</p>
+      <p className="text-xs text-muted-foreground">Receitas e custos por linha; despesas gerais e folha no nível da empresa.</p>
     </div>
   );
 }
