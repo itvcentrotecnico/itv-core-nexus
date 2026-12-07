@@ -239,6 +239,13 @@
       "when": 1796657507644,
       "tag": "0033_business_lines_cent_rounding",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1796668330493,
+      "tag": "0034_financeiro_excluir",
+      "breakpoints": true
     }
   ]
 }

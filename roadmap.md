@@ -76,3 +76,8 @@
 - [x] Separar DRE e relatórios por Serviços, Venda de TVs e Acessórios; manter despesas gerais e folha na empresa
 - [x] Cadastrar metas RD-002 de dezembro e integrar quatro barras no Dashboard e Modo TV
 - [x] Testar totais de novembro, boleto, rateios e metas; validar em 390px e 1280px
+
+## Excluir no Financeiro (financeiro/excluir)
+- [x] RPCs de exclusão (modelo fixo, despesa, conta a pagar) + estorno aceita 'estornar'
+- [x] Item "Excluir" nos menus de Fixas e Variáveis
+- [x] Testes em transação desfeita

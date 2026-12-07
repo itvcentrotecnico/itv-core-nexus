@@ -14,6 +14,7 @@ import { useContasPagar } from "./hoje-tab";
 import { FinanceiroBadge, FinanceiroEmpty, FinanceiroError, FinanceiroLoading } from "./ui";
 import { ReclassificarDialog } from "./natureza";
 import { useDespesasViewMode } from "./view-mode";
+import { ExcluirButton, ExcluirFinanceiroDialog, type ExcluirAlvo } from "./excluir";
 
 const money = (n: number | null | undefined) => formatCurrencyBRL(Number(n ?? 0));
 const FILTROS: { key: FiltroPagar; label: string }[] = [
@@ -35,6 +36,7 @@ export function ContasPagarTab({ can, filtroInicial = "todas", natureza, mes }: 
   const [formOpen, setFormOpen] = useState(false);
   const [pagarTarget, setPagarTarget] = useState<ContaPagarSaldo | null>(null);
   const [cancelTarget, setCancelTarget] = useState<ContaPagarSaldo | null>(null);
+  const [excluirAlvo, setExcluirAlvo] = useState<ExcluirAlvo | null>(null);
   const [expandida, setExpandida] = useState<string | null>(null);
   const [selecionadas, setSelecionadas] = useState<Set<string>>(new Set());
   const [loteOpen, setLoteOpen] = useState(false);
@@ -126,7 +128,7 @@ export function ContasPagarTab({ can, filtroInicial = "todas", natureza, mes }: 
                         {aberta && can("financeiro", "pagar") && <Button size="sm" className="min-h-11" onClick={() => setPagarTarget(conta)}><Wallet className="size-4" /> Pagar</Button>}
                       </div>
                     </div>
-                    {expandidaAtual && <div className="mt-3 border-t border-border pt-3"><p className="text-xs text-muted-foreground">Real {money(conta.valor_original)} · Pago {money(conta.valor_pago)}{conta.observacao ? ` · ${conta.observacao}` : ""}</p><div className="mt-2 flex flex-wrap gap-2">{conta.status !== "cancelado" && can("financeiro", "editar") && <Button size="sm" variant="outline" onClick={() => { setEditing(conta); setFormOpen(true); }}><Pencil className="size-3.5" /> Editar valor real</Button>}{conta.status !== "cancelado" && can("financeiro", "editar") && <Button size="sm" variant="ghost" onClick={() => setReclassTarget(conta)}><Repeat2 className="size-3.5" /> Reclassificar</Button>}{conta.status !== "cancelado" && can("financeiro", "cancelar") && <Button size="sm" variant="ghost" className="text-destructive" onClick={() => setCancelTarget(conta)}><XCircle className="size-3.5" /> Cancelar</Button>}</div><MovimentosContaList tipo="pagar" contaId={conta.id} podeEstornar={can("financeiro", "estornar")} /></div>}
+                    {expandidaAtual && <div className="mt-3 border-t border-border pt-3"><p className="text-xs text-muted-foreground">Real {money(conta.valor_original)} · Pago {money(conta.valor_pago)}{conta.observacao ? ` · ${conta.observacao}` : ""}</p><div className="mt-2 flex flex-wrap gap-2">{conta.status !== "cancelado" && can("financeiro", "editar") && <Button size="sm" variant="outline" onClick={() => { setEditing(conta); setFormOpen(true); }}><Pencil className="size-3.5" /> Editar valor real</Button>}{conta.status !== "cancelado" && can("financeiro", "editar") && <Button size="sm" variant="ghost" onClick={() => setReclassTarget(conta)}><Repeat2 className="size-3.5" /> Reclassificar</Button>}{conta.status !== "cancelado" && can("financeiro", "cancelar") && <Button size="sm" variant="ghost" className="text-destructive" onClick={() => setCancelTarget(conta)}><XCircle className="size-3.5" /> Cancelar</Button>}{can("financeiro", "excluir") && Number(conta.valor_pago ?? 0) === 0 && <ExcluirButton onClick={() => setExcluirAlvo({ tipo: "conta", id: conta.id, descricao: conta.descricao, valor: Number(conta.valor_original), vinculadaDespesa: !!conta.despesa_id })} />}</div><MovimentosContaList tipo="pagar" contaId={conta.id} podeEstornar={can("financeiro", "estornar")} /></div>}
                   </li>
                 );
               })}
@@ -139,6 +141,7 @@ export function ContasPagarTab({ can, filtroInicial = "todas", natureza, mes }: 
       {pagarTarget && <PagarDialog conta={pagarTarget} onClose={() => setPagarTarget(null)} />}
       {loteOpen && contasSelecionadas.length > 0 && <PagarLoteDialog contas={contasSelecionadas} onClose={() => setLoteOpen(false)} onDone={() => { setLoteOpen(false); setSelecionadas(new Set()); }} />}
       {cancelTarget && <CancelarFinanceiroDialog tipo="pagar" id={cancelTarget.id} titulo={cancelTarget.descricao} onClose={() => setCancelTarget(null)} />}
+      {excluirAlvo && <ExcluirFinanceiroDialog alvo={excluirAlvo} onClose={() => setExcluirAlvo(null)} />}
       {reclassTarget && <ReclassificarDialog tipo="conta" id={reclassTarget.id} descricao={reclassTarget.descricao} natureza={reclassTarget.natureza} onClose={() => setReclassTarget(null)} />}
     </div>
   );

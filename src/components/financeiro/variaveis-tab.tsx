@@ -18,6 +18,7 @@ import { FinanceiroBadge, FinanceiroEmpty, FinanceiroError, FinanceiroLoading, K
 import { ReclassificarDialog } from "./natureza";
 import { useDespesasViewMode } from "./view-mode";
 import { useFinanceiroRefs } from "./shared";
+import { ExcluirButton, ExcluirFinanceiroDialog, type ExcluirAlvo } from "./excluir";
 
 const money = (n: number | null | undefined) => formatCurrencyBRL(Number(n ?? 0));
 type Situacao = "todas" | "paga" | "a_pagar" | "vencida";
@@ -42,6 +43,7 @@ export function VariaveisTab({ can, onRapida, filtroInicial = "todas", mes, onMe
   const [editDespesa, setEditDespesa] = useState<Despesa | null>(null);
   const [cancelTarget, setCancelTarget] = useState<{ tipo: "pagar" | "despesa"; id: string; titulo: string } | null>(null);
   const [reclassTarget, setReclassTarget] = useState<{ tipo: "conta" | "despesa"; item: ContaPagarSaldo | Despesa } | null>(null);
+  const [excluirAlvo, setExcluirAlvo] = useState<ExcluirAlvo | null>(null);
   const { view, mudarView } = useDespesasViewMode();
   const refs = useFinanceiroRefs(true);
   const contasQuery = useContasPagar();
@@ -133,13 +135,14 @@ export function VariaveisTab({ can, onRapida, filtroInicial = "todas", mes, onMe
       return <li key={item.key} className={cn("bg-card p-4", view === "blocos" && "rounded-xl border border-border")}>
         <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3"><div className="min-w-0"><p className="break-words text-sm font-semibold">{item.descricao}</p><p className="mt-1 text-xs text-muted-foreground">{item.tipo === "conta" ? item.conta.fornecedor_nome ?? "Conta a pagar" : item.despesa.fornecedor?.nome ?? "Paga na hora"} · {formatDateOnlyISO(item.data)}</p></div><div className="text-right"><p className="font-display font-bold tabular-nums">{money(item.valor)}</p>{item.tipo === "conta" ? item.situacao === "vencida" ? <FinanceiroBadge label="Vencida" className="bg-destructive/10 text-destructive" /> : <FinanceiroBadge {...STATUS_CONTA_PAGAR[item.conta.status]} /> : <FinanceiroBadge {...STATUS_DESPESA[item.despesa.status]} />}</div></div>
         <p className="mt-2 text-xs text-muted-foreground">{item.tipo === "conta" ? `${monthFromDateISO(item.conta.competencia ?? item.conta.data_emissao) !== mes ? `Competência ${monthFromDateISO(item.conta.competencia ?? item.conta.data_emissao).split("-").reverse().join("/")} · ` : ""}Vence ${formatDateOnlyISO(item.conta.vencimento)} · saldo ${money(item.conta.saldo)}` : `${item.categoria}${item.centro ? ` · ${item.centro}` : ""}`}</p>
-        <div className="mt-3 flex flex-wrap gap-2">{aberta && can("financeiro", "pagar") && <Button size="sm" onClick={() => setPagarTarget(item.conta)}><Wallet className="size-4" />Pagar</Button>}{can("financeiro", "editar") && <Button size="sm" variant="outline" onClick={() => item.tipo === "conta" ? setEditConta(item.conta) : setEditDespesa(item.despesa)}><Pencil className="size-3.5" />Editar</Button>}{can("financeiro", "editar") && <Button size="sm" variant="ghost" onClick={() => setReclassTarget(item.tipo === "conta" ? { tipo: "conta", item: item.conta } : { tipo: "despesa", item: item.despesa })}><Repeat2 className="size-3.5" />Reclassificar</Button>}{can("financeiro", "cancelar") && <Button size="sm" variant="ghost" className="text-destructive" onClick={() => setCancelTarget(item.tipo === "conta" ? { tipo: "pagar", id: item.conta.id, titulo: item.descricao } : { tipo: "despesa", id: item.despesa.id, titulo: item.descricao })}><XCircle className="size-3.5" />Cancelar</Button>}</div>
+        <div className="mt-3 flex flex-wrap gap-2">{aberta && can("financeiro", "pagar") && <Button size="sm" onClick={() => setPagarTarget(item.conta)}><Wallet className="size-4" />Pagar</Button>}{can("financeiro", "editar") && <Button size="sm" variant="outline" onClick={() => item.tipo === "conta" ? setEditConta(item.conta) : setEditDespesa(item.despesa)}><Pencil className="size-3.5" />Editar</Button>}{can("financeiro", "editar") && <Button size="sm" variant="ghost" onClick={() => setReclassTarget(item.tipo === "conta" ? { tipo: "conta", item: item.conta } : { tipo: "despesa", item: item.despesa })}><Repeat2 className="size-3.5" />Reclassificar</Button>}{can("financeiro", "cancelar") && <Button size="sm" variant="ghost" className="text-destructive" onClick={() => setCancelTarget(item.tipo === "conta" ? { tipo: "pagar", id: item.conta.id, titulo: item.descricao } : { tipo: "despesa", id: item.despesa.id, titulo: item.descricao })}><XCircle className="size-3.5" />Cancelar</Button>}{can("financeiro", "excluir") && (item.tipo === "despesa" || Number(item.conta.valor_pago ?? 0) === 0) && <ExcluirButton onClick={() => setExcluirAlvo(item.tipo === "conta" ? { tipo: "conta", id: item.conta.id, descricao: item.descricao, valor: item.valor, vinculadaDespesa: !!item.conta.despesa_id } : { tipo: "despesa", id: item.despesa.id, descricao: item.descricao, valor: item.valor, temCustoOs: !!item.despesa.custo_os_id, temComprovante: !!item.despesa.comprovante_path })} />}</div>
       </li>;
     })}</ul>
     {pagarTarget && <PagarDialog conta={pagarTarget} onClose={() => setPagarTarget(null)} />}
     <ContaPagarForm open={!!editConta} editing={editConta} onClose={() => setEditConta(null)} />
     <DespesaForm open={!!editDespesa} editing={editDespesa} onClose={() => setEditDespesa(null)} />
     {cancelTarget && <CancelarFinanceiroDialog tipo={cancelTarget.tipo} id={cancelTarget.id} titulo={cancelTarget.titulo} onClose={() => setCancelTarget(null)} />}
+    {excluirAlvo && <ExcluirFinanceiroDialog alvo={excluirAlvo} onClose={() => setExcluirAlvo(null)} />}
     {reclassTarget && <ReclassificarDialog tipo={reclassTarget.tipo} id={reclassTarget.item.id} descricao={reclassTarget.item.descricao} natureza={reclassTarget.item.natureza} onClose={() => setReclassTarget(null)} />}
   </div>;
 }

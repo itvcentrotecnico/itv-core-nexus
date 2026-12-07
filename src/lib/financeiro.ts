@@ -47,6 +47,7 @@ export interface Despesa {
   recorrente: boolean;
   observacao: string | null;
   comprovante_path: string | null;
+  custo_os_id?: string | null;
   responsavel_id: string;
   conta_pagar_id: string | null;
   motivo_cancelamento: string | null;

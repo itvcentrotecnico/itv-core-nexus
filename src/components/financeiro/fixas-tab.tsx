@@ -17,6 +17,7 @@ import { useContasPagar } from "./hoje-tab";
 import { useContasBancarias } from "./conferencia-tab";
 import { ContasPagarTab } from "./pagar-tab";
 import { NaturezaBadge } from "./natureza";
+import { ExcluirButton, ExcluirFinanceiroDialog, type ExcluirAlvo } from "./excluir";
 import { rpcFin, useFinanceiroRefs } from "./shared";
 import { FinanceiroEmpty, FinanceiroError, FinanceiroLoading, KpiCard } from "./ui";
 
@@ -34,6 +35,7 @@ export function FixasTab({ can, onNova, filtroInicial = "todas", mes, onMesChang
   const hoje = todayManausISO();
   const [editingModel, setEditingModel] = useState<ContaFixa | null>(null);
   const [busy, setBusy] = useState(false);
+  const [excluirAlvo, setExcluirAlvo] = useState<ExcluirAlvo | null>(null);
   const modelosQuery = useQuery({
     queryKey: ["financeiro", "contas-fixas"],
     queryFn: async () => {
@@ -93,10 +95,11 @@ export function FixasTab({ can, onNova, filtroInicial = "todas", mes, onMesChang
       {!modelosQuery.isLoading && modelos.length === 0 && <FinanceiroEmpty titulo="Cadastre sua primeira despesa fixa" descricao="Inclua aluguel, energia, internet, sistemas e outros compromissos mensais com valor previsto." acao={can("financeiro", "criar") ? "Nova fixa" : undefined} onAcao={can("financeiro", "criar") ? onNova : undefined} />}
       <ul className="grid gap-3 lg:grid-cols-2">{modelos.map((m) => <li key={m.id} className="rounded-xl border border-border bg-card p-4">
         <div className="flex items-start justify-between gap-3"><div><p className="font-semibold">{m.descricao}</p><p className="mt-1 text-xs text-muted-foreground">{m.categoria?.nome ?? "Sem categoria"}{m.fornecedor?.nome ? ` · ${m.fornecedor.nome}` : ""}</p></div><NaturezaBadge natureza="fixa" /></div>
-        <div className="mt-3 flex items-end justify-between gap-3"><div><p className="text-right font-display text-xl font-bold tabular-nums">{money(m.valor_previsto)}</p><p className="text-xs text-muted-foreground">Vence todo dia {m.dia_vencimento} · desde {formatDateOnlyISO(m.inicio)}</p></div><div className="flex flex-wrap justify-end gap-2"><Button size="sm" variant="outline" onClick={() => setEditingModel(m)}><Pencil className="size-3.5" />Editar</Button>{m.ativa && can("financeiro", "editar") && <Button size="sm" variant="ghost" disabled={busy} onClick={() => void encerrar(m)}><Archive className="size-3.5" />Encerrar</Button>}</div></div>
+        <div className="mt-3 flex items-end justify-between gap-3"><div><p className="text-right font-display text-xl font-bold tabular-nums">{money(m.valor_previsto)}</p><p className="text-xs text-muted-foreground">Vence todo dia {m.dia_vencimento} · desde {formatDateOnlyISO(m.inicio)}</p></div><div className="flex flex-wrap justify-end gap-2"><Button size="sm" variant="outline" onClick={() => setEditingModel(m)}><Pencil className="size-3.5" />Editar</Button>{m.ativa && can("financeiro", "editar") && <Button size="sm" variant="ghost" disabled={busy} onClick={() => void encerrar(m)}><Archive className="size-3.5" />Encerrar</Button>}{can("financeiro", "excluir") && <ExcluirButton onClick={() => setExcluirAlvo({ tipo: "modelo", id: m.id, descricao: m.descricao, valor: Number(m.valor_previsto) })} />}</div></div>
         {!m.ativa && <p className="mt-2 text-xs text-muted-foreground">Modelo inativo · contas anteriores preservadas{m.fim ? ` · fim ${formatDateOnlyISO(m.fim)}` : ""}</p>}
       </li>)}</ul>
     </section>
+    {excluirAlvo && <ExcluirFinanceiroDialog alvo={excluirAlvo} onClose={() => setExcluirAlvo(null)} />}
     <ContaFixaForm open={!!editingModel} editing={editingModel} onClose={() => setEditingModel(null)} />
   </div>;
 }

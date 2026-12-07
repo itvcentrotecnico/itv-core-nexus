@@ -6406,6 +6406,10 @@ export type Database = {
         Args: { p_from: string; p_to: string }
         Returns: number
       }
+      _fin_conta_bloqueio_exclusao: {
+        Args: { p_conta: string }
+        Returns: string
+      }
       _fin_contas_fixas_gerar: {
         Args: { p_competencia: string; p_responsavel: string }
         Returns: Json
@@ -7471,6 +7475,7 @@ export type Database = {
         Args: { p_adquirente: string; p_forma: string }
         Returns: string
       }
+      fin_conta_fixa_exclusao_previa: { Args: { p_id: string }; Returns: Json }
       fin_conta_fixa_salvar: {
         Args: {
           p_ativa: boolean
@@ -7515,6 +7520,18 @@ export type Database = {
           p_valor: number
           p_vencimento: string
         }
+        Returns: Json
+      }
+      fin_excluir_conta_fixa: {
+        Args: { p_excluir_pendentes?: boolean; p_id: string; p_motivo: string }
+        Returns: Json
+      }
+      fin_excluir_conta_pagar: {
+        Args: { p_id: string; p_motivo: string }
+        Returns: Json
+      }
+      fin_excluir_despesa: {
+        Args: { p_id: string; p_motivo: string }
         Returns: Json
       }
       fin_forma_vincular_conta: {
