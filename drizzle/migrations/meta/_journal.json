@@ -253,6 +253,34 @@
       "when": 1796670268817,
       "tag": "0035_financeiro_excluir_apos_estorno",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1796673527523,
+      "tag": "0036_escalas_v4_modelo_42h",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1796673622911,
+      "tag": "0037_escalas_v4_validacao_publicacao",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1796673741065,
+      "tag": "0038_escalas_v4_validacao_eficiente",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1796673885658,
+      "tag": "0039_escalas_v4_proteger_reabertura",
+      "breakpoints": true
     }
   ]
 }

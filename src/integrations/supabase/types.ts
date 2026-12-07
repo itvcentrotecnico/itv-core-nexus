@@ -3135,6 +3135,51 @@ export type Database = {
           },
         ]
       }
+      escalas_modelos: {
+        Row: {
+          ativo: boolean
+          autorizado_por: string | null
+          excecoes: NonNullable<Json>
+          id: string
+          justificativa: string
+          padroes: NonNullable<Json>
+          participantes: NonNullable<Json>
+          updated_at: string
+          vigencia: string
+        }
+        ComputedFields: never
+        Insert: {
+          ativo?: boolean
+          autorizado_por?: string | null
+          excecoes: NonNullable<Json>
+          id: string
+          justificativa: string
+          padroes: NonNullable<Json>
+          participantes: NonNullable<Json>
+          updated_at?: string
+          vigencia: string
+        }
+        Update: {
+          ativo?: boolean
+          autorizado_por?: string | null
+          excecoes?: NonNullable<Json>
+          id?: string
+          justificativa?: string
+          padroes?: NonNullable<Json>
+          participantes?: NonNullable<Json>
+          updated_at?: string
+          vigencia?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "escalas_modelos_autorizado_por_fkey"
+            columns: ["autorizado_por"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       escalas_parametros: {
         Row: {
           id: boolean
@@ -3196,43 +3241,66 @@ export type Database = {
       }
       escalas_semanas: {
         Row: {
+          bloqueio_publicacao: string | null
+          edicao_manual: boolean
           equipe: NonNullable<Json>
           estado: string
           id: string
           inicio: string
           justificativa: string | null
+          origem_modelo: string | null
           regras: NonNullable<Json>
           revisao: number
+          semana_tipo: string | null
           updated_at: string
           updated_by: string
+          vagas: NonNullable<Json>
           validacao: Json | null
         }
         ComputedFields: never
         Insert: {
+          bloqueio_publicacao?: string | null
+          edicao_manual?: boolean
           equipe?: NonNullable<Json>
           estado?: string
           id?: string
           inicio: string
           justificativa?: string | null
+          origem_modelo?: string | null
           regras: NonNullable<Json>
           revisao?: number
+          semana_tipo?: string | null
           updated_at?: string
           updated_by: string
+          vagas?: NonNullable<Json>
           validacao?: Json | null
         }
         Update: {
+          bloqueio_publicacao?: string | null
+          edicao_manual?: boolean
           equipe?: NonNullable<Json>
           estado?: string
           id?: string
           inicio?: string
           justificativa?: string | null
+          origem_modelo?: string | null
           regras?: NonNullable<Json>
           revisao?: number
+          semana_tipo?: string | null
           updated_at?: string
           updated_by?: string
+          vagas?: NonNullable<Json>
           validacao?: Json | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "escalas_semanas_origem_modelo_fkey"
+            columns: ["origem_modelo"]
+            isOneToOne: false
+            referencedRelation: "escalas_modelos"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       escalas_versoes: {
         Row: {
@@ -3244,6 +3312,7 @@ export type Database = {
           publicado_em: string
           publicado_por: string
           regras: NonNullable<Json>
+          vagas: NonNullable<Json>
           validacao: NonNullable<Json>
           versao: number
         }
@@ -3257,6 +3326,7 @@ export type Database = {
           publicado_em?: string
           publicado_por: string
           regras: NonNullable<Json>
+          vagas?: NonNullable<Json>
           validacao: NonNullable<Json>
           versao: number
         }
@@ -3269,6 +3339,7 @@ export type Database = {
           publicado_em?: string
           publicado_por?: string
           regras?: NonNullable<Json>
+          vagas?: NonNullable<Json>
           validacao?: NonNullable<Json>
           versao?: number
         }
@@ -6406,6 +6477,16 @@ export type Database = {
         Args: { p_from: string; p_to: string }
         Returns: number
       }
+      _escalas_v4_equipe: { Args: { p_inicio: string }; Returns: Json }
+      _escalas_v4_gerar: {
+        Args: { p_ate: string; p_ator: string }
+        Returns: Json
+      }
+      _escalas_v4_tipo: { Args: { p_inicio: string }; Returns: string }
+      _escalas_verificar_anterior: {
+        Args: { p_equipe: Json; p_regras: Json }
+        Returns: Json
+      }
       _fin_conta_bloqueio_exclusao: {
         Args: { p_conta: string }
         Returns: string
@@ -7226,6 +7307,9 @@ export type Database = {
         Args: { p_equipe: Json; p_inicio: string; p_revisao?: number }
         Returns: Json
       }
+      escalas_v4_gerar: { Args: { p_ate?: string }; Returns: Json }
+      escalas_v4_painel: { Args: Record<PropertyKey, never>; Returns: Json }
+      escalas_v4_rolagem: { Args: Record<PropertyKey, never>; Returns: Json }
       escalas_verificar: {
         Args: { p_equipe: Json; p_regras: Json }
         Returns: Json

@@ -1,0 +1,20 @@
+import { describe, expect, it } from "vitest";
+import { semanasV4, tipoSemanaV4 } from "./escalas-v4";
+import { minutosDia, presente, totalSemana, type DiaEscala } from "./escalas-calculo";
+const dia = (entrada: number, saida: number, sabado = false): DiaEscala => ({ folga: false, entrada, saida, intervalo: sabado ? 30 : 60, intervalo_inicio: sabado ? 660 : 720, intervalo_fim: sabado ? 690 : 780 });
+const folga: DiaEscala = { folga: true, entrada: null, saida: null, intervalo: 0 };
+const p1 = [dia(480,1020),dia(540,1080),dia(480,1080),dia(540,1080),dia(480,1080),folga,folga];
+const aditivo = [dia(480,1080),dia(540,1080),dia(540,1080),dia(540,1080),dia(480,1080),folga,folga];
+const p2 = [folga,dia(480,1080),dia(480,1080),dia(480,1080),dia(480,1080),dia(480,870,true),folga];
+describe("Escala 5x2 42h v4", () => {
+ it("P1 fecha 2520 minutos", () => expect(totalSemana(p1)).toBe(2520));
+ it("Daniel A e Thiago B fecham 2520 minutos com aditivo", () => expect(totalSemana(aditivo)).toBe(2520));
+ it("P2 fecha 2520 minutos, incluindo 6h sábado", () => { expect(totalSemana(p2)).toBe(2520); expect(minutosDia(dia(480,870,true))).toBe(360); });
+ it.each(["2026-12-14","2026-12-28","2027-01-11","2027-01-25"])("%s é A", data => expect(tipoSemanaV4(data)).toBe("A"));
+ it.each(["2026-12-21","2027-01-04","2027-01-18","2027-02-01"])("%s é B", data => expect(tipoSemanaV4(data)).toBe("B"));
+ it("intervalo até 28/03 possui 15 semanas e termina em 22/03", () => { const s = semanasV4("2027-03-28"); expect(s).toHaveLength(15); expect(s.at(-1)).toEqual({ inicio: "2027-03-22", tipo: "A" }); });
+ it("feriado credita jornada sem presença ou falta", () => { const d = {...dia(480,1080),excecao:"Feriado nacional",abono_minutos:540}; expect(minutosDia(d)).toBe(540); expect(presente(d,600)).toBe(false); });
+ it("recesso sábado credita 360 minutos ao P2", () => { expect(totalSemana(p2.map((d,i) => i === 4 ? {...d,excecao:"Feriado nacional",abono_minutos:540} : i === 5 ? {...d,excecao:"Recesso remunerado",abono_minutos:360} : d))).toBe(2520); });
+ it("feriado em folga não adiciona horas", () => expect(minutosDia({...folga,excecao:"Recesso remunerado",abono_minutos:0})).toBe(0));
+ it("todos os padrões têm 5 dias, 2 folgas e máximo diário 540", () => { for (const dias of [p1,aditivo,p2]) { expect(dias.filter(d=>d.folga)).toHaveLength(2); expect(Math.max(...dias.map(minutosDia))).toBe(540); expect(dias[6]?.folga).toBe(true); } });
+});

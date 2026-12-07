@@ -45,6 +45,7 @@ import {
 } from "@/lib/escalas-calculo";
 import { GradeEscala } from "./grade";
 import { IdentidadeDialog } from "./identidade-dialog";
+import { ModeloV4 } from "./modelo-v4";
 
 export const HORARIOS = Array.from({ length: 48 }, (_, i) => i * 30);
 export function CampoHorario({
@@ -321,7 +322,7 @@ export function EscalasPage() {
             Escalas e Jornadas
           </h1>
         </div>
-        {isAdmin && (
+        {autorizado && (
           <Button
             className="print:hidden"
             variant="outline"
@@ -333,6 +334,7 @@ export function EscalasPage() {
           </Button>
         )}
       </header>
+      <ModeloV4 selecionar={mudarSemana} />
       <div className="print:hidden flex flex-wrap items-center justify-between gap-3">
         <EscolherSemana inicio={inicio} onChange={mudarSemana} />
         <span className="text-sm text-muted-foreground">
@@ -375,7 +377,7 @@ export function EscalasPage() {
                   <Save />
                   Salvar
                 </Button>
-                {editavel && (
+                {editavel && inicio < "2026-12-14" && (
                   <Button variant="outline" onClick={aplicarProposta} disabled={busy}>
                     <CalendarDays />
                     Proposta inicial · 7 colaboradores
@@ -439,6 +441,9 @@ export function EscalasPage() {
               </select>
             )}
           </div>
+          {!!local?.semana_tipo && <p className="text-sm font-semibold">Semana {local.semana_tipo} · {local.edicao_manual ? "Ajustada manualmente — preservada pela geração automática" : "Modelo versão 4"}</p>}
+          {(historica?.vagas ?? local?.vagas ?? []).map((vaga, i) => <p key={i} role="alert" className="text-sm text-destructive">A DEFINIR · {vaga.funcao} · {DIAS[vaga.dia]} · {vaga.motivo}</p>)}
+          {local?.bloqueio_publicacao && local.estado !== "publicada" && <p role="alert" className="text-sm text-destructive">{local.bloqueio_publicacao}</p>}
           <section className="space-y-3 border-y border-border py-4">
             <h2 className="font-display font-semibold">Cadastros e acessos da escala</h2>
             {acessos.isPending && (
@@ -485,7 +490,8 @@ export function EscalasPage() {
                 .filter(
                   (nome) =>
                     !query.data.colaboradores.some((c) =>
-                      c.nome.toLowerCase().includes(nome.toLowerCase()),
+                      c.nome.toLowerCase().includes(nome.toLowerCase()) ||
+                      (nome === "Taylor" && /teylor/i.test(c.nome)),
                     ),
                 )
                 .map((nome) => (
@@ -894,6 +900,7 @@ export function EscalasPage() {
                   />
                 ))}
               </div>
+              {regras.modelo_versao === 4 && <p className="text-sm text-muted-foreground">42h semanais · almoço 12–13h · sábado: pausa 11–11h30, atendimento até 13h e fechamento interno até 14h30.</p>}
               {(
                 [
                   ["max_diario", "Limite diário (min)"],

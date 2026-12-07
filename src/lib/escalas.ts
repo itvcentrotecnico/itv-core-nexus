@@ -33,6 +33,17 @@ export interface SemanaEscala {
   regras: RegrasEscala;
   validacao: ValidacaoEscala | null;
   updated_at: string;
+  semana_tipo?: "A" | "B" | null;
+  origem_modelo?: string | null;
+  edicao_manual?: boolean;
+  vagas?: VagaEscala[];
+  bloqueio_publicacao?: string | null;
+}
+export interface VagaEscala {
+  nome: string;
+  funcao: string;
+  dia: number;
+  motivo: string;
 }
 export interface ColaboradorEscala {
   id: string;
@@ -48,6 +59,7 @@ export interface VersaoEscala {
   publicado_em: string;
   equipe: PessoaEscala[];
   validacao: ValidacaoEscala;
+  vagas?: VagaEscala[];
 }
 export interface LeituraEscala {
   semana: SemanaEscala | null;

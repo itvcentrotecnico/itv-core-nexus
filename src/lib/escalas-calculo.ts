@@ -5,6 +5,8 @@ export interface DiaEscala {
   intervalo: number;
   intervalo_inicio?: number | null;
   intervalo_fim?: number | null;
+  excecao?: string;
+  abono_minutos?: number;
 }
 export interface PessoaEscala {
   colaborador_id: string;
@@ -26,9 +28,13 @@ export interface RegrasEscala {
   max_diario: number;
   intervalo_minimo: number;
   intervalo_apos: number;
+  modelo_versao?: number;
+  jornada_semanal?: number;
+  sabado_publico_fechamento?: number;
 }
 export const DIAS = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"];
 export function minutosDia(d: DiaEscala): number {
+  if (d.excecao) return d.abono_minutos ?? 0;
   if (d.folga || d.entrada === null || d.saida === null) return 0;
   return Math.max(0, d.saida - d.entrada - duracaoIntervalo(d));
 }
@@ -125,6 +131,7 @@ export function propostaInicial(equipe: PessoaEscala[]): PessoaEscala[] {
 }
 export function presente(d: DiaEscala, minuto: number) {
   return (
+    !d.excecao &&
     !d.folga &&
     !inconsistencias(d) &&
     d.entrada !== null &&
@@ -146,7 +153,8 @@ export function cobertura(equipe: PessoaEscala[], r: RegrasEscala) {
     for (const setor of setores) {
       let inicio: number | null = null;
       const ab = dia === 5 ? r.sabado_abertura : r.abertura;
-      const fe = dia === 5 ? r.sabado_fechamento : r.fechamento;
+      if (equipe.length > 0 && equipe.every((p) => p.dias[dia]?.excecao)) continue;
+      const fe = dia === 5 ? (r.sabado_publico_fechamento ?? r.sabado_fechamento) : r.fechamento;
       for (let t = ab; t <= fe; t++) {
         const tem =
           t < fe &&

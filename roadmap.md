@@ -81,3 +81,10 @@
 - [x] RPCs de exclusão (modelo fixo, despesa, conta a pagar) + estorno aceita 'estornar'
 - [x] Item "Excluir" nos menus de Fixas e Variáveis
 - [x] Testes em transação desfeita
+
+## Escala 5x2 42h — versão 4
+- [x] Atualizar parâmetros e modelo A/B, regras de jornada, feriados e vaga após saída de Abias
+- [x] Gerar as 15 semanas do período 14/12/2026–28/03/2027, preservando histórico e edições manuais
+- [ ] Publicar semanas e confirmar leitura individual — bloqueado: Adriano Souza ativo, mas sem user_id/acesso individual vinculado; não contornar o bloqueio
+- [x] Ativar manutenção semanal do horizonte de oito semanas às 06h Manaus; cron ativo, publicação depende do mesmo acesso
+- [x] Validar 93 jornadas de 42h, alternância, duplas, feriados e permissões; 35 testes, transações desfeitas e telas 390px/1280px; entregar tabela e resultados

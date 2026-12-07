@@ -66,7 +66,9 @@ export function GradeEscala({
                         aria-label={`Editar ${p.nome} ${DIAS[di]}`}
                         onClick={() => editar(pi, di)}
                       >
-                        {d.folga ? (
+                        {d.excecao ? (
+                          <><span className="text-primary">{d.excecao}</span><span className="text-xs">{horas(d.abono_minutos ?? 0)} abonadas</span></>
+                        ) : d.folga ? (
                           <span className="text-primary">Folga</span>
                         ) : (
                           <>
@@ -82,7 +84,9 @@ export function GradeEscala({
                       </Button>
                     ) : (
                       <div className="flex h-20 flex-col justify-center gap-1">
-                        {d.folga ? (
+                        {d.excecao ? (
+                          <><span className="text-primary">{d.excecao}</span><span className="text-xs">{horas(d.abono_minutos ?? 0)} abonadas</span></>
+                        ) : d.folga ? (
                           <span className="text-primary">Folga</span>
                         ) : (
                           <>

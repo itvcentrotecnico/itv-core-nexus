@@ -50,7 +50,7 @@ export function MinhaEscalaPage() {
       )}
       {pub?.equipe.map((p) => {
         const proximo = p.dias.findIndex(
-          (d, i) => !d.folga && d.entrada !== null && adicionarDias(inicio, i) >= hojeManaus(),
+          (d, i) => !d.excecao && !d.folga && d.entrada !== null && adicionarDias(inicio, i) >= hojeManaus(),
         );
         return (
           <section key={p.colaborador_id} className="space-y-4">
@@ -88,7 +88,9 @@ export function MinhaEscalaPage() {
                     </p>
                   </div>
                   <div className="text-right">
-                    {d.folga ? (
+                    {d.excecao ? (
+                      <><span className="text-sm font-semibold text-primary">{d.excecao}</span><p className="text-xs text-muted-foreground">{horas(d.abono_minutos ?? 0)} abonadas · não é falta</p></>
+                    ) : d.folga ? (
                       <span className="text-sm font-semibold text-primary">Folga</span>
                     ) : (
                       <>
