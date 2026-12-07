@@ -3,6 +3,10 @@ import type { ContaPagarSaldo } from "@/lib/financeiro";
 export type PeriodoConferencia = "padrao" | "hoje" | "ontem" | "semana" | "mes" | "personalizado";
 export type FiltroPagar = "prioridade" | "vencidas" | "hoje" | "7dias" | "30dias" | "todas";
 
+export function alvoCancelamentoConta(conta: { id: string; despesa_id: string | null }): { tipo: "despesa" | "pagar"; id: string } {
+  return conta.despesa_id ? { tipo: "despesa", id: conta.despesa_id } : { tipo: "pagar", id: conta.id };
+}
+
 export function addDiasISO(iso: string, dias: number): string {
   const data = new Date(`${iso}T12:00:00Z`);
   data.setUTCDate(data.getUTCDate() + dias);

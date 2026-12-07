@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { ContaPagarSaldo } from "@/lib/financeiro";
 import {
   addDiasISO,
+  alvoCancelamentoConta,
   contaPagarAberta,
   filtrarContasPagar,
   inicioSemanaISO,
@@ -14,6 +15,14 @@ function conta(vencimento: string, status: ContaPagarSaldo["status"] = "pendente
 }
 
 describe("atalhos do Financeiro", () => {
+  it("cancela pela despesa vinculada sem enviar o id da conta à ação de despesa", () => {
+    expect(alvoCancelamentoConta({ id: "fac50622-48dc-42e3-a506-fb520ce2b986", despesa_id: "e37a1f94-e3b4-4485-bae0-ccf03e3b908e" })).toEqual({ tipo: "despesa", id: "e37a1f94-e3b4-4485-bae0-ccf03e3b908e" });
+  });
+
+  it("mantém cancelamento pela conta quando não há despesa vinculada", () => {
+    expect(alvoCancelamentoConta({ id: "conta-avulsa", despesa_id: null })).toEqual({ tipo: "pagar", id: "conta-avulsa" });
+  });
+
   it("ontem preserva a data ISO sem deslocar o fuso", () => {
     expect(addDiasISO("2026-12-01", -1)).toBe("2026-11-30");
     expect(periodoConferencia("ontem", "2026-12-05", "2026-12-01")).toEqual({ inicio: "2026-12-04", fim: "2026-12-04" });

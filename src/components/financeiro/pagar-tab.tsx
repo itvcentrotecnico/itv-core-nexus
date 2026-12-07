@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { ViewToggleConferencia } from "@/components/caixa/lancamentos-conferencia";
 import { formatCurrencyBRL, formatDateOnlyISO, todayManausISO } from "@/lib/format";
 import { STATUS_CONTA_PAGAR, type ContaPagarSaldo } from "@/lib/financeiro";
-import { contaPagarAberta, filtrarContasPagar, somarValores, type FiltroPagar } from "@/lib/financeiro-ui";
+import { alvoCancelamentoConta, contaPagarAberta, filtrarContasPagar, somarValores, type FiltroPagar } from "@/lib/financeiro-ui";
 import { cn } from "@/lib/utils";
 import { ContaPagarForm } from "./forms";
 import { CancelarFinanceiroDialog, MovimentosContaList, PagarDialog, PagarLoteDialog } from "./movimentos";
@@ -140,7 +140,7 @@ export function ContasPagarTab({ can, filtroInicial = "todas", natureza, mes }: 
       <ContaPagarForm open={formOpen} onClose={() => setFormOpen(false)} editing={editing} />
       {pagarTarget && <PagarDialog conta={pagarTarget} onClose={() => setPagarTarget(null)} />}
       {loteOpen && contasSelecionadas.length > 0 && <PagarLoteDialog contas={contasSelecionadas} onClose={() => setLoteOpen(false)} onDone={() => { setLoteOpen(false); setSelecionadas(new Set()); }} />}
-      {cancelTarget && <CancelarFinanceiroDialog tipo="pagar" id={cancelTarget.id} titulo={cancelTarget.descricao} onClose={() => setCancelTarget(null)} />}
+      {cancelTarget && <CancelarFinanceiroDialog {...alvoCancelamentoConta(cancelTarget)} titulo={cancelTarget.descricao} onClose={() => setCancelTarget(null)} />}
       {excluirAlvo && <ExcluirFinanceiroDialog alvo={excluirAlvo} onClose={() => setExcluirAlvo(null)} />}
       {reclassTarget && <ReclassificarDialog tipo="conta" id={reclassTarget.id} descricao={reclassTarget.descricao} natureza={reclassTarget.natureza} onClose={() => setReclassTarget(null)} />}
     </div>
