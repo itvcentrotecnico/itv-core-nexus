@@ -706,6 +706,8 @@ export type Database = {
         Row: {
           colaborador_id: string
           competencia_desconto: string
+          comprovante_path: string | null
+          conta_bancaria_id: string | null
           created_at: string
           created_by: string | null
           data: string
@@ -718,6 +720,8 @@ export type Database = {
         Insert: {
           colaborador_id: string
           competencia_desconto: string
+          comprovante_path?: string | null
+          conta_bancaria_id?: string | null
           created_at?: string
           created_by?: string | null
           data: string
@@ -729,6 +733,8 @@ export type Database = {
         Update: {
           colaborador_id?: string
           competencia_desconto?: string
+          comprovante_path?: string | null
+          conta_bancaria_id?: string | null
           created_at?: string
           created_by?: string | null
           data?: string
@@ -750,6 +756,13 @@ export type Database = {
             columns: ["colaborador_id"]
             isOneToOne: false
             referencedRelation: "colaboradores_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "colaborador_adiantamentos_conta_bancaria_id_fkey"
+            columns: ["conta_bancaria_id"]
+            isOneToOne: false
+            referencedRelation: "contas_bancarias"
             referencedColumns: ["id"]
           },
           {
@@ -4032,6 +4045,7 @@ export type Database = {
           cancelado_em: string | null
           cancelado_por: string | null
           colaborador_id: string
+          comissao_quitada_pela_folha: boolean
           competencia_id: string
           created_at: string
           created_by: string | null
@@ -4051,6 +4065,7 @@ export type Database = {
           cancelado_em?: string | null
           cancelado_por?: string | null
           colaborador_id: string
+          comissao_quitada_pela_folha?: boolean
           competencia_id: string
           created_at?: string
           created_by?: string | null
@@ -4069,6 +4084,7 @@ export type Database = {
           cancelado_em?: string | null
           cancelado_por?: string | null
           colaborador_id?: string
+          comissao_quitada_pela_folha?: boolean
           competencia_id?: string
           created_at?: string
           created_by?: string | null
@@ -4133,6 +4149,7 @@ export type Database = {
           colaborador_id: string
           competencia_id: string
           comprovante_path: string | null
+          conta_bancaria_id: string | null
           created_at: string
           created_by: string | null
           data_pagamento: string
@@ -4148,6 +4165,7 @@ export type Database = {
           colaborador_id: string
           competencia_id: string
           comprovante_path?: string | null
+          conta_bancaria_id?: string | null
           created_at?: string
           created_by?: string | null
           data_pagamento: string
@@ -4162,6 +4180,7 @@ export type Database = {
           colaborador_id?: string
           competencia_id?: string
           comprovante_path?: string | null
+          conta_bancaria_id?: string | null
           created_at?: string
           created_by?: string | null
           data_pagamento?: string
@@ -4192,6 +4211,13 @@ export type Database = {
             columns: ["competencia_id"]
             isOneToOne: false
             referencedRelation: "folha_competencias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "folha_pagamentos_conta_bancaria_id_fkey"
+            columns: ["conta_bancaria_id"]
+            isOneToOne: false
+            referencedRelation: "contas_bancarias"
             referencedColumns: ["id"]
           },
           {
@@ -6355,6 +6381,10 @@ export type Database = {
         Args: { p_competencia: string; p_responsavel: string }
         Returns: Json
       }
+      _folha_comissoes_custo: {
+        Args: { p_from: string; p_origem: string; p_to: string }
+        Returns: number
+      }
       _resumo_calcular: {
         Args: { p_fim: string; p_inicio: string }
         Returns: Json
@@ -7473,8 +7503,30 @@ export type Database = {
         Args: { p_from: string; p_to: string }
         Returns: Json
       }
-      folha_abrir_competencia: {
-        Args: { p_competencia: string; p_observacao: string }
+      folha_abrir_competencia:
+        | {
+            Args: { p_competencia: string; p_observacao: string }
+            Returns: Json
+          }
+        | {
+            Args: {
+              p_competencia: string
+              p_confirmar_sem_salario: boolean
+              p_observacao: string
+            }
+            Returns: Json
+          }
+      folha_acesso: { Args: Record<PropertyKey, never>; Returns: boolean }
+      folha_adiantamento_registrar: {
+        Args: {
+          p_colaborador_id: string
+          p_competencia: string
+          p_comprovante_path: string
+          p_conta_bancaria_id: string
+          p_data: string
+          p_motivo: string
+          p_valor: number
+        }
         Returns: Json
       }
       folha_aprovar: { Args: { p_competencia_id: string }; Returns: Json }
@@ -7518,34 +7570,66 @@ export type Database = {
         }
         Returns: Json
       }
-      folha_pagar_lote: {
-        Args: {
-          p_colaborador_ids: string[]
-          p_competencia_id: string
-          p_data_pagamento: string
-          p_forma_pagamento_id: string
-          p_observacao: string
-        }
-        Returns: Json
-      }
+      folha_pagar_lote:
+        | {
+            Args: {
+              p_colaborador_ids: string[]
+              p_competencia_id: string
+              p_data_pagamento: string
+              p_forma_pagamento_id: string
+              p_observacao: string
+            }
+            Returns: Json
+          }
+        | {
+            Args: {
+              p_colaborador_ids: string[]
+              p_competencia_id: string
+              p_comprovante_path: string
+              p_conta_bancaria_id: string
+              p_data_pagamento: string
+              p_forma_pagamento_id: string
+              p_observacao: string
+            }
+            Returns: Json
+          }
+      folha_painel_gerencial: { Args: { p_competencia: string }; Returns: Json }
       folha_reabrir: {
         Args: { p_competencia_id: string; p_motivo: string }
         Returns: Json
       }
-      folha_registrar_pagamento: {
-        Args: {
-          p_colaborador_id: string
-          p_competencia_id: string
-          p_comprovante_path: string
-          p_data_pagamento: string
-          p_forma_pagamento_id: string
-          p_observacao: string
-          p_valor: number
-        }
-        Returns: Json
-      }
+      folha_registrar_pagamento:
+        | {
+            Args: {
+              p_colaborador_id: string
+              p_competencia_id: string
+              p_comprovante_path: string
+              p_data_pagamento: string
+              p_forma_pagamento_id: string
+              p_observacao: string
+              p_valor: number
+            }
+            Returns: Json
+          }
+        | {
+            Args: {
+              p_colaborador_id: string
+              p_competencia_id: string
+              p_comprovante_path: string
+              p_conta_bancaria_id: string
+              p_data_pagamento: string
+              p_forma_pagamento_id: string
+              p_observacao: string
+              p_valor: number
+            }
+            Returns: Json
+          }
       folha_reimportar: { Args: { p_competencia_id: string }; Returns: Json }
       folha_resumo: { Args: { p_competencia_id: string }; Returns: Json }
+      folha_salarios_pendentes: {
+        Args: { p_competencia: string }
+        Returns: Json
+      }
       forma_pagamento_taxa: {
         Args: { p_forma_id: string; p_parcelas?: number }
         Returns: number

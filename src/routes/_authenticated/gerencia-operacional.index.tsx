@@ -5,6 +5,14 @@ import { PrecisaDaSuaAcao } from "@/components/gerencia/precisa-acao";
 import { GERENCIA_BASE, useGerenciaResumo } from "@/lib/gerencia";
 
 export const Route = createFileRoute("/_authenticated/gerencia-operacional/")({
+  head: () => ({ meta: [
+    { title: "Gerência Operacional — Visão Geral | ITV" },
+    { name: "description", content: "Visão geral das pendências e atividades da Gerência Operacional da ITV." },
+    { property: "og:title", content: "Gerência Operacional — Visão Geral | ITV" },
+    { property: "og:description", content: "Visão geral das pendências e atividades da Gerência Operacional da ITV." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: VisaoGeral,
 });
 

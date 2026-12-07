@@ -9,6 +9,11 @@ import logoColor from "@/assets/itv-logo-color.png.asset.json";
 export const Route = createFileRoute("/reset-password")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { property: "og:title", content: "Redefinir senha — GESTÃO ITV Centro Técnico" },
+      { property: "og:description", content: "Defina uma nova senha de acesso ao GESTÃO ITV." },
+
       { title: "Redefinir senha — GESTÃO ITV Centro Técnico" },
       { name: "description", content: "Defina uma nova senha de acesso ao GESTÃO ITV." },
       { name: "robots", content: "noindex" },

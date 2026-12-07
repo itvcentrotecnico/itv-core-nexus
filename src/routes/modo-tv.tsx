@@ -26,6 +26,9 @@ export const Route = createFileRoute("/modo-tv")({
   },
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+
       { title: "Modo TV — Painel de Desempenho ITV" },
       {
         name: "description",

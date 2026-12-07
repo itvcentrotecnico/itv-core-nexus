@@ -50,6 +50,9 @@ import {
 export const Route = createFileRoute("/_authenticated/comissoes")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+
       { title: "Comissões — GESTÃO ITV Centro Técnico" },
       { name: "description", content: "Apuração, aprovação e pagamento das comissões técnicas." },
       { property: "og:title", content: "Comissões — GESTÃO ITV Centro Técnico" },

@@ -3,6 +3,14 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ComissoesOperacional } from "@/components/operacional/comissoes-operacional";
 
 export const Route = createFileRoute("/_authenticated/gerencia-operacional/comissoes")({
+  head: () => ({ meta: [
+    { title: "Conferência de Comissões | ITV" },
+    { name: "description", content: "Conferência e liberação de comissões pela Gerência Operacional da ITV." },
+    { property: "og:title", content: "Conferência de Comissões | ITV" },
+    { property: "og:description", content: "Conferência e liberação de comissões pela Gerência Operacional da ITV." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: ComissoesTecnicas,
 });
 

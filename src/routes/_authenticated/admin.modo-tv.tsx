@@ -25,6 +25,9 @@ import {
 export const Route = createFileRoute("/_authenticated/admin/modo-tv")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+
       { title: "Modo TV — GESTÃO ITV Centro Técnico" },
       {
         name: "description",

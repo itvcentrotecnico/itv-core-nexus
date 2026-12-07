@@ -45,11 +45,15 @@ import {
   LancamentoForm,
 } from "@/components/folha/folha-actions";
 import { PagamentosList, PagarDialog, PagarLoteDialog } from "@/components/folha/pagamentos";
+import { SalariosVigentes, EntregasPendentes } from "@/components/folha/gerencial";
 
 export const Route = createFileRoute("/_authenticated/colaboradores")({
+  validateSearch: (s: Record<string, unknown>): { aba?: "folha" } => s["aba"] === "folha" ? { aba: "folha" } : {},
   head: () => ({
     meta: [
       { title: "Colaboradores e Folha — GESTÃO ITV Centro Técnico" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       {
         name: "description",
         content: "Gestão de colaboradores e folha gerencial da ITV Centro Técnico.",
@@ -66,6 +70,7 @@ export const Route = createFileRoute("/_authenticated/colaboradores")({
 
 function ColaboradoresPage() {
   const { can, isAdmin } = useAccess();
+  const { aba } = Route.useSearch();
   const podeColaboradores = can("colaboradores", "visualizar");
   const podeFolha = can("folha", "visualizar");
 
@@ -89,12 +94,11 @@ function ColaboradoresPage() {
           Colaboradores e Folha Gerencial
         </h1>
         <p className="text-sm text-muted-foreground">
-          Cadastro, salários, benefícios e folha mensal gerencial. Folha gerencial interna — não
-          substitui a folha contábil oficial.
+          Valores líquidos efetivamente pagos pela ITV. Holerite, INSS e FGTS seguem com o contador.
         </p>
       </header>
 
-      <Tabs defaultValue={podeColaboradores || isAdmin ? "colaboradores" : "folha"}>
+      <Tabs defaultValue={aba === "folha" && podeFolha ? "folha" : podeColaboradores || isAdmin ? "colaboradores" : "folha"}>
         <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1 bg-transparent p-0">
           {(podeColaboradores || isAdmin) && (
             <TabsTrigger
@@ -138,16 +142,16 @@ function ColaboradoresPage() {
           <ColaboradoresTab />
         </TabsContent>
         <TabsContent value="folha" className="mt-6">
-          <FolhaTab />
+          {podeFolha && <FolhaTab />}
         </TabsContent>
         <TabsContent value="lancamentos" className="mt-6">
-          <LancamentosTab />
+          {podeFolha && <LancamentosTab />}
         </TabsContent>
         <TabsContent value="resumo" className="mt-6">
-          <ResumoTab />
+          {podeFolha && <ResumoTab />}
         </TabsContent>
         <TabsContent value="historico" className="mt-6">
-          <HistoricoTab />
+          {podeFolha && <HistoricoTab />}
         </TabsContent>
       </Tabs>
     </div>
@@ -469,6 +473,7 @@ function FolhaTab() {
 
   return (
     <div className="space-y-4">
+      <SalariosVigentes />
       <div className="flex flex-wrap items-end gap-3">
         <CompetenciaSelect
           competencias={competencias}
@@ -490,6 +495,7 @@ function FolhaTab() {
           )}
       </div>
 
+      {competencia && <EntregasPendentes competencia={competencia.competencia} />}
       {competencia && resumo && (
         <>
           <div className="flex flex-wrap items-center gap-3">

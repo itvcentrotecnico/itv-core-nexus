@@ -1,5 +1,6 @@
 import { mensagemErro } from "@/lib/erros";
 import { useEffect, useState } from "react";
+import { Paperclip } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
@@ -21,6 +22,7 @@ import { rpcFin } from "@/components/financeiro/shared";
 import type { FolhaPagamento, FolhaResumo, FolhaRpcResult } from "@/lib/folha";
 import { useFinanceiroRefs } from "@/components/financeiro/shared";
 import { invalidateFolha } from "./colaborador-form";
+import { ContaComprovanteFields, enviarComprovanteFolha } from "./gerencial";
 
 /* ============================= PAGAMENTO INDIVIDUAL ============================= */
 
@@ -40,6 +42,8 @@ export function PagarDialog({
   const [data, setData] = useState(todayManausISO());
   const [valor, setValor] = useState<number | null>(item.saldo);
   const [formaId, setFormaId] = useState("");
+  const [contaId, setContaId] = useState("");
+  const [file, setFile] = useState<File | null>(null);
   const [observacao, setObservacao] = useState("");
 
   async function handleSubmit(e: React.FormEvent) {
@@ -53,7 +57,8 @@ export function PagarDialog({
         p_valor: valor,
         p_forma_pagamento_id: formaId || null,
         p_observacao: observacao || null,
-        p_comprovante_path: null,
+        p_comprovante_path: await enviarComprovanteFolha(file, data),
+        p_conta_bancaria_id: contaId,
       });
       toast.success("Pagamento registrado.");
       onChanged();
@@ -116,6 +121,7 @@ export function PagarDialog({
                 ))}
             </select>
           </div>
+          <ContaComprovanteFields prefix="pg" conta={contaId} setConta={setContaId} file={file} setFile={setFile} />
           <div>
             <label htmlFor="pg-obs" className={labelClass}>
               Observação
@@ -131,7 +137,7 @@ export function PagarDialog({
             <Button type="button" variant="outline" onClick={onClose} disabled={saving}>
               Cancelar
             </Button>
-            <Button type="submit" disabled={saving || !valor || valor <= 0}>
+            <Button type="submit" disabled={saving || !contaId || !valor || valor <= 0}>
               {saving ? "Registrando…" : "Registrar pagamento"}
             </Button>
           </DialogFooter>
@@ -158,6 +164,8 @@ export function PagarLoteDialog({
   const [saving, setSaving] = useState(false);
   const [data, setData] = useState(todayManausISO());
   const [formaId, setFormaId] = useState("");
+  const [contaId, setContaId] = useState("");
+  const [file, setFile] = useState<File | null>(null);
   const [observacao, setObservacao] = useState("");
   const elegiveis = resumo.por_colaborador.filter(
     (c) => c.saldo > 0 && (c.status === "aprovado" || c.status === "parcialmente_pago"),
@@ -191,6 +199,8 @@ export function PagarLoteDialog({
       await rpcFin<FolhaRpcResult>("folha_pagar_lote", {
         p_competencia_id: competenciaId,
         p_colaborador_ids: Array.from(selecionados),
+        p_conta_bancaria_id: contaId,
+        p_comprovante_path: await enviarComprovanteFolha(file, data),
         p_forma_pagamento_id: formaId || null,
         p_data_pagamento: data,
         p_observacao: observacao || null,
@@ -274,6 +284,7 @@ export function PagarLoteDialog({
               </select>
             </div>
           </div>
+          <ContaComprovanteFields prefix="pl" conta={contaId} setConta={setContaId} file={file} setFile={setFile} />
           <div>
             <label htmlFor="pl-obs" className={labelClass}>
               Observação
@@ -294,7 +305,7 @@ export function PagarLoteDialog({
             <Button type="button" variant="outline" onClick={onClose} disabled={saving}>
               Cancelar
             </Button>
-            <Button type="submit" disabled={saving || selecionados.size === 0}>
+            <Button type="submit" disabled={saving || !contaId || selecionados.size === 0}>
               {saving ? "Processando…" : "Confirmar pagamento"}
             </Button>
           </DialogFooter>
@@ -325,7 +336,7 @@ export function PagamentosList({
     queryFn: async () => {
       const { data, error } = await supabase
         .from("folha_pagamentos")
-        .select("*, forma:formas_pagamento(nome), colaborador:colaboradores(nome)")
+        .select("*, forma:formas_pagamento(nome), colaborador:colaboradores(nome), conta:contas_bancarias(nome)")
         .eq("competencia_id", competenciaId)
         .order("created_at", { ascending: false });
       if (error) throw error;
@@ -382,7 +393,7 @@ export function PagamentosList({
                   )}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {formatDateOnlyISO(p.data_pagamento)} · {p.forma?.nome ?? "Sem forma"}
+                  {formatDateOnlyISO(p.data_pagamento)} · {p.forma?.nome ?? "Sem forma"} · {p.conta?.nome ?? "Conta não informada"}
                   {p.observacao ? ` · ${p.observacao}` : ""}
                   {p.motivo_estorno ? ` · Motivo estorno: ${p.motivo_estorno}` : ""}
                 </p>
@@ -392,14 +403,16 @@ export function PagamentosList({
               >
                 {formatCurrencyBRL(p.valor)}
               </span>
+              {p.comprovante_path && <Button variant="ghost" size="icon" aria-label="Abrir comprovante" onClick={async () => { const { data, error } = await supabase.storage.from("financeiro-comprovantes").createSignedUrl(p.comprovante_path ?? "", 120); if (error) toast.error("Não foi possível abrir o comprovante."); else if (data?.signedUrl) window.open(data.signedUrl, "_blank", "noopener,noreferrer"); }}><Paperclip className="size-4" /></Button>}
               {canEstornar && !ehEstorno && !estornado && (
-                <button
+                <Button
                   type="button"
+                  variant="ghost" size="sm"
                   onClick={() => setEstornando(p)}
                   className="rounded-md px-2 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                 >
                   Estornar
-                </button>
+                </Button>
               )}
             </li>
           );

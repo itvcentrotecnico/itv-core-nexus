@@ -1,0 +1,41 @@
+CREATE OR REPLACE FUNCTION public.folha_adiantamento_registrar(p_colaborador_id uuid,p_data date,p_valor numeric,p_competencia date,p_motivo text,p_conta_bancaria_id uuid,p_comprovante_path text) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ DECLARE i uuid; BEGIN
+ IF NOT public.folha_acesso() OR NOT public.has_permission(auth.uid(),'folha','criar') THEN RETURN jsonb_build_object('ok',false,'message','Sem permissão para registrar adiantamentos.'); END IF;
+ IF p_data IS NULL OR p_valor IS NULL OR round(p_valor,2)<=0 OR nullif(btrim(p_motivo),'') IS NULL OR p_competencia IS DISTINCT FROM (date_trunc('month',p_data)+interval '1 month')::date THEN RETURN jsonb_build_object('ok',false,'message','Informe valor, data e motivo. O desconto deve ser na próxima competência.'); END IF;
+ IF NOT EXISTS(SELECT 1 FROM public.contas_bancarias WHERE id=p_conta_bancaria_id AND ativo) OR NOT EXISTS(SELECT 1 FROM public.colaboradores WHERE id=p_colaborador_id AND status IN ('ativo','ferias')) THEN RETURN jsonb_build_object('ok',false,'message','Colaborador ou conta bancária inválidos.'); END IF;
+ INSERT INTO public.colaborador_adiantamentos(colaborador_id,data,valor,competencia_desconto,motivo,created_by,conta_bancaria_id,comprovante_path) VALUES(p_colaborador_id,p_data,round(p_valor,2),p_competencia,btrim(p_motivo),auth.uid(),p_conta_bancaria_id,p_comprovante_path) RETURNING id INTO i;
+ PERFORM public.registrar_auditoria('folha','adiantamento',null,jsonb_build_object('id',i,'colaborador_id',p_colaborador_id,'valor',round(p_valor,2),'competencia',p_competencia,'conta_bancaria_id',p_conta_bancaria_id)); RETURN jsonb_build_object('ok',true,'id',i);
+END $$;
+CREATE OR REPLACE FUNCTION public.folha_painel_gerencial(p_competencia date) RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path=public AS $$ DECLARE f public.folha_competencias%rowtype; pend jsonb; salarios jsonb; qtd int; val numeric(12,2); pessoas jsonb; terceiros jsonb; BEGIN
+ IF NOT public.folha_acesso() OR NOT public.has_permission(auth.uid(),'folha','visualizar') THEN RETURN jsonb_build_object('ok',false,'message','Acesso restrito à folha.'); END IF;
+ IF p_competencia IS NULL OR p_competencia<>date_trunc('month',p_competencia)::date THEN RETURN jsonb_build_object('ok',false,'message','Competência inválida.'); END IF;
+ SELECT * INTO f FROM public.folha_competencias WHERE competencia=p_competencia; pend:=public.folha_salarios_pendentes(p_competencia);
+ SELECT coalesce(jsonb_agg(to_jsonb(c)||jsonb_build_object('salario_atual',s.valor) ORDER BY c.nome),'[]'::jsonb) INTO salarios FROM public.colaboradores c LEFT JOIN LATERAL(SELECT valor FROM public.colaborador_salarios WHERE colaborador_id=c.id AND inicio_vigencia<p_competencia+interval '1 month' AND (fim_vigencia IS NULL OR fim_vigencia>=p_competencia) ORDER BY inicio_vigencia DESC LIMIT 1)s ON true WHERE c.status IN ('ativo','ferias');
+ SELECT count(*),coalesce(sum(ce.valor),0) INTO qtd,val FROM public.comissoes_entrega ce JOIN public.caixa_lancamentos cx ON cx.id=ce.caixa_lancamento_id WHERE cx.data_lancamento>=p_competencia AND cx.data_lancamento<p_competencia+interval '1 month' AND (ce.status='pendente_validacao' OR (ce.avaliacao_status='aguardando' AND ce.status<>'cancelada'));
+ SELECT coalesce(jsonb_agg(jsonb_build_object('colaborador_id',c.id,'nome',c.nome,'total',public.folha_item_total(f.id,c.id),'pago',coalesce((SELECT sum(valor) FROM public.folha_pagamentos WHERE competencia_id=f.id AND colaborador_id=c.id),0)) ORDER BY c.nome),'[]'::jsonb) INTO pessoas FROM public.folha_colaboradores fc JOIN public.colaboradores c ON c.id=fc.colaborador_id WHERE fc.competencia_id=f.id;
+ SELECT coalesce(jsonb_agg(jsonb_build_object('id',cp.id,'descricao',cp.descricao,'valor',cp.valor_original,'pago',coalesce((SELECT sum(valor) FROM public.contas_pagar_pagamentos WHERE conta_pagar_id=cp.id),0)) ORDER BY cp.descricao),'[]'::jsonb) INTO terceiros FROM public.contas_pagar cp WHERE cp.natureza='variavel' AND cp.status<>'cancelado' AND cp.competencia>=p_competencia AND cp.competencia<p_competencia+interval '1 month' AND EXISTS(SELECT 1 FROM public.terceirizados_lotes tl WHERE tl.conta_pagar_id=cp.id AND NOT tl.teste);
+ RETURN jsonb_build_object('ok',true,'salarios',salarios,'clt_sem_salario',pend->'clt','outros_sem_salario',pend->'outros','entregas_pendentes',qtd,'entregas_valor',val,'competencia',CASE WHEN f.id IS NULL THEN NULL ELSE to_jsonb(f) END,'resumo',CASE WHEN f.id IS NULL THEN NULL ELSE public.folha_resumo(f.id) END,'pessoal',pessoas,'terceiros',terceiros);
+END $$;
+REVOKE ALL ON FUNCTION public.folha_painel_gerencial(date),public.folha_adiantamento_registrar(uuid,date,numeric,date,text,uuid,text) FROM public,anon;
+GRANT EXECUTE ON FUNCTION public.folha_painel_gerencial(date),public.folha_adiantamento_registrar(uuid,date,numeric,date,text,uuid,text) TO authenticated,service_role;
+CREATE OR REPLACE FUNCTION public._folha_comissoes_custo(p_from date,p_to date,p_origem text) RETURNS numeric LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public AS $$
+ SELECT coalesce(sum(l.valor * least(1,greatest(0,coalesce(p.pago,0))/nullif(public.folha_item_total(l.competencia_id,l.colaborador_id),0))),0)::numeric(12,2)
+ FROM public.folha_lancamentos l JOIN public.folha_competencias fc ON fc.id=l.competencia_id
+ LEFT JOIN LATERAL(SELECT sum(valor) pago FROM public.folha_pagamentos WHERE competencia_id=l.competencia_id AND colaborador_id=l.colaborador_id)p ON true
+ WHERE l.origem=p_origem AND l.cancelado_em IS NULL AND fc.status IN ('aprovada','paga','fechada') AND fc.competencia BETWEEN p_from AND p_to $$;
+REVOKE ALL ON FUNCTION public._folha_comissoes_custo(date,date,text) FROM public,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public._folha_comissoes_custo(date,date,text) TO service_role;
+DO $$ DECLARE d text; oldtext text; BEGIN
+ d:=pg_get_functiondef('public.dre_gerencial(date,date)'::regprocedure);
+ oldtext:=$a$  SELECT coalesce(sum(CASE WHEN l.natureza = 'provento' THEN l.valor ELSE -l.valor END), 0) INTO v_folha
+  FROM public.folha_lancamentos l JOIN public.folha_competencias fc ON fc.id = l.competencia_id
+  WHERE l.cancelado_em IS NULL AND fc.status IN ('aprovada', 'paga', 'fechada') AND fc.competencia BETWEEN p_from AND p_to;$a$;
+ IF position(oldtext in d)=0 THEN RAISE EXCEPTION 'DRE diferente da versão inspecionada'; END IF;
+ d:=replace(d,oldtext,$a$  SELECT coalesce(sum(p.valor),0) INTO v_folha FROM public.folha_pagamentos p JOIN public.folha_competencias fc ON fc.id=p.competencia_id WHERE fc.status IN ('aprovada','paga','fechada') AND fc.competencia BETWEEN p_from AND p_to;
+  v_comis:=greatest(0,v_comis-public._folha_comissoes_custo(p_from,p_to,'comissao_tecnica'));
+  v_entrega:=greatest(0,v_entrega-public._folha_comissoes_custo(p_from,p_to,'comissao_entrega'));$a$); EXECUTE d;
+ d:=pg_get_functiondef('public.financeiro_fluxo(date,date)'::regprocedure);
+ d:=replace(d,'  select coalesce(jsonb_agg(',$a$  v_saldo_inicial:=v_saldo_inicial-coalesce((select sum(valor) from public.folha_pagamentos where data_pagamento<p_from),0)-coalesce((select sum(valor) from public.colaborador_adiantamentos where data<p_from and status<>'cancelado'),0);
+  select coalesce(jsonb_agg($a$);
+ d:=replace(d,$a$'saidas', t.saidas + t.folha$a$,$b$'saidas', t.saidas + t.folha + coalesce((select sum(valor) from public.folha_pagamentos where data_pagamento=t.data),0) + coalesce((select sum(valor) from public.colaborador_adiantamentos where data=t.data and status<>'cancelado'),0)$b$);
+ d:=replace(d,$a$'dias', v_dias);$a$,$b$'dias', v_dias,'folha_pagamentos',coalesce((select jsonb_agg(jsonb_build_object('id',p.id,'data',p.data_pagamento,'valor',p.valor,'conta_bancaria_id',p.conta_bancaria_id,'conta',cb.nome,'colaborador',c.nome) order by p.data_pagamento,p.created_at) from public.folha_pagamentos p join public.colaboradores c on c.id=p.colaborador_id left join public.contas_bancarias cb on cb.id=p.conta_bancaria_id where p.data_pagamento between p_from and p_to),'[]'::jsonb));$b$); EXECUTE d;
+END $$;

@@ -16,6 +16,9 @@ import { TecnicoPainel } from "@/components/metas/tecnico-painel";
 export const Route = createFileRoute("/_authenticated/metas")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+
       { title: "Metas e Desempenho — GESTÃO ITV Centro Técnico" },
       {
         name: "description",

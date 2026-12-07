@@ -3,6 +3,14 @@ import { createFileRoute } from "@tanstack/react-router";
 import { EquipeExternaPainel } from "@/components/coletas/equipe-externa";
 
 export const Route = createFileRoute("/_authenticated/gerencia-operacional/equipe-externa")({
+  head: () => ({ meta: [
+    { title: "Equipe Externa | ITV" },
+    { name: "description", content: "Acompanhamento autorizado da equipe externa da ITV." },
+    { property: "og:title", content: "Equipe Externa | ITV" },
+    { property: "og:description", content: "Acompanhamento autorizado da equipe externa da ITV." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: EquipeExterna,
 });
 

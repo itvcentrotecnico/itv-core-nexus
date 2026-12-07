@@ -214,6 +214,7 @@ export interface FinanceiroFluxo {
   message?: string;
   saldo_inicial: number;
   dias: FluxoDia[];
+  folha_pagamentos?: { id: string; data: string; valor: number; conta_bancaria_id: string | null; conta: string | null; colaborador: string }[];
 }
 
 /** Resultado padronizado das RPCs do financeiro. */

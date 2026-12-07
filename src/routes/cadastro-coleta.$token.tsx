@@ -21,6 +21,9 @@ import logoColor from "@/assets/itv-logo-color.png.asset.json";
 export const Route = createFileRoute("/cadastro-coleta/$token")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+
       { title: "Ficha de Cadastro — Coleta de TV | ITV Centro Técnico" },
       {
         name: "description",

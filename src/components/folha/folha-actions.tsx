@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { MoneyInput } from "@/components/caixa/money-input";
 import { inputClass, labelClass } from "@/lib/caixa";
-import { formatCurrencyBRL } from "@/lib/format";
+import { formatCurrencyBRL, todayManausISO } from "@/lib/format";
 import { rpcFin } from "@/components/financeiro/shared";
 import {
   competenciaISO,
@@ -27,19 +27,24 @@ import {
 } from "@/lib/folha";
 import { invalidateFolha } from "./colaborador-form";
 import { useFolhaRefs } from "./shared";
+import { useFolhaPainel } from "./gerencial";
+import { podeAbrirFolha } from "@/lib/folha-gerencial";
 
 /* ============================= ABRIR COMPETÊNCIA ============================= */
 
 export function AbrirCompetenciaDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const queryClient = useQueryClient();
   const [saving, setSaving] = useState(false);
-  const [mes, setMes] = useState(new Date().toISOString().slice(0, 7));
+  const [mes, setMes] = useState(todayManausISO().slice(0, 7));
   const [observacao, setObservacao] = useState("");
+  const [confirmado, setConfirmado] = useState(false);
+  const salarios = useFolhaPainel(`${mes}-01`, open && !!mes);
 
   useEffect(() => {
     if (open) {
-      setMes(new Date().toISOString().slice(0, 7));
+      setMes(todayManausISO().slice(0, 7));
       setObservacao("");
+      setConfirmado(false);
     }
   }, [open]);
 
@@ -51,6 +56,7 @@ export function AbrirCompetenciaDialog({ open, onClose }: { open: boolean; onClo
     try {
       const r = await rpcFin<FolhaRpcResult>("folha_abrir_competencia", {
         p_competencia: comp,
+        p_confirmar_sem_salario: confirmado,
         p_observacao: observacao || null,
       });
       toast.success(
@@ -72,7 +78,7 @@ export function AbrirCompetenciaDialog({ open, onClose }: { open: boolean; onClo
           <DialogTitle>Abrir Competência</DialogTitle>
           <DialogDescription>
             Gera a folha do mês para todos os colaboradores ativos: salário vigente, benefícios
-            ativos, adiantamentos pendentes e comissões técnicas aprovadas (sem duplicidade).
+            ativos, adiantamentos pendentes e comissões técnicas e de entrega validadas (sem duplicidade).
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -84,7 +90,7 @@ export function AbrirCompetenciaDialog({ open, onClose }: { open: boolean; onClo
               id="ac-mes"
               type="month"
               value={mes}
-              onChange={(e) => setMes(e.target.value)}
+              onChange={(e) => { setMes(e.target.value); setConfirmado(false); }}
               className={inputClass}
             />
           </div>
@@ -99,11 +105,14 @@ export function AbrirCompetenciaDialog({ open, onClose }: { open: boolean; onClo
               rows={2}
             />
           </div>
+          {salarios.data && salarios.data.clt_sem_salario > 0 && <p role="alert" className="rounded-lg bg-warning/10 p-3 text-sm text-warning-foreground">Há {salarios.data.clt_sem_salario} colaborador(es) CLT sem salário na competência. Defina o salário antes de abrir.</p>}
+          {salarios.data && salarios.data.outros_sem_salario > 0 && <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={confirmado} onChange={e => setConfirmado(e.target.checked)} className="mt-1" />Confirmo prosseguir com {salarios.data.outros_sem_salario} colaborador(es) não CLT sem salário cadastrado.</label>}
+          {salarios.error && <p role="alert" className="text-sm text-destructive">Não foi possível verificar os salários. Tente novamente.</p>}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={saving}>
               Cancelar
             </Button>
-            <Button type="submit" disabled={saving || !mes}>
+            <Button type="submit" disabled={saving || !mes || !salarios.data || !podeAbrirFolha(salarios.data.clt_sem_salario, salarios.data.outros_sem_salario, confirmado)}>
               {saving ? "Gerando…" : "Abrir competência"}
             </Button>
           </DialogFooter>
@@ -375,7 +384,7 @@ export function CompetenciaActions({
             Aprovar Folha
           </Button>
         )}
-      {canAprovar && competencia.status === "aprovada" && (
+      {canAprovar && (competencia.status === "aberta" || competencia.status === "em_conferencia") && (
         <Button size="sm" variant="outline" onClick={() => setDialog("reimportar")}>
           Reimportar Automáticos
         </Button>

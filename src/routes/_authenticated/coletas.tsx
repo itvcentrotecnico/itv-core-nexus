@@ -40,6 +40,9 @@ import { StatusBadgeColeta, useUsuariosMap } from "@/components/coletas/shared";
 export const Route = createFileRoute("/_authenticated/coletas")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+
       { title: "Coletas e Entregas — GESTÃO ITV Centro Técnico" },
       {
         name: "description",

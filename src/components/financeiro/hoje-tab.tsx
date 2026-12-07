@@ -31,6 +31,7 @@ import { rpcFinRaw } from "./shared";
 import { FinanceiroEmpty, FinanceiroError, FinanceiroLoading } from "./ui";
 import { useContasBancarias } from "./conferencia-tab";
 import { BoletosCompensacaoCard } from "./boletos-compensacao-card";
+import { FolhaDoMesCard } from "@/components/folha/gerencial";
 
 const money = (n: number | null | undefined) => formatCurrencyBRL(Number(n ?? 0));
 
@@ -153,6 +154,7 @@ export function HojeTab({ onConferir, onPagar, onLancarDespesa }: HojeTabProps) 
 
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         <BoletosCompensacaoCard />
+        <FolhaDoMesCard />
         <TaskCard
           icon={<ClipboardCheck className="size-5" />}
           titulo="Recebimentos para conferir"

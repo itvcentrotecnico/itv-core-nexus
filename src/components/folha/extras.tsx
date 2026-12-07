@@ -27,6 +27,8 @@ import {
   type ColaboradorBeneficio,
 } from "@/lib/folha";
 import { invalidateFolha } from "./colaborador-form";
+import { ContaComprovanteFields, enviarComprovanteFolha } from "./gerencial";
+import { proximaCompetencia } from "@/lib/folha-gerencial";
 
 /* ============================= BENEFÍCIOS ============================= */
 
@@ -217,14 +219,16 @@ export function AdiantamentoForm({
   const [saving, setSaving] = useState(false);
   const [data, setData] = useState(todayManausISO());
   const [valor, setValor] = useState<number | null>(null);
-  const [competencia, setCompetencia] = useState(todayManausISO().slice(0, 7));
+  const [competencia, setCompetencia] = useState(proximaCompetencia(todayManausISO()).slice(0, 7));
+  const [contaId, setContaId] = useState("");
+  const [file, setFile] = useState<File | null>(null);
   const [motivo, setMotivo] = useState("");
 
   useEffect(() => {
     if (open) {
       setData(todayManausISO());
       setValor(null);
-      setCompetencia(todayManausISO().slice(0, 7));
+      setCompetencia(proximaCompetencia(todayManausISO()).slice(0, 7));
       setMotivo("");
     }
   }, [open]);
@@ -233,14 +237,15 @@ export function AdiantamentoForm({
     e.preventDefault();
     setSaving(true);
     try {
-      const { error } = await supabase.from("colaborador_adiantamentos").insert({
-        colaborador_id: colaborador.id,
-        data,
-        valor,
-        competencia_desconto: competenciaISO(competencia),
-        motivo: motivo.trim(),
-      } as never);
-      if (error) throw error;
+      await rpcFin("folha_adiantamento_registrar", {
+        p_colaborador_id: colaborador.id,
+        p_data: data,
+        p_valor: valor,
+        p_competencia: competenciaISO(competencia),
+        p_motivo: motivo.trim(),
+        p_conta_bancaria_id: contaId,
+        p_comprovante_path: await enviarComprovanteFolha(file, data),
+      });
       toast.success(
         "Adiantamento registrado. Será sugerido como desconto na folha da competência.",
       );
@@ -272,7 +277,7 @@ export function AdiantamentoForm({
                 id="ad-data"
                 type="date"
                 value={data}
-                onChange={(e) => setData(e.target.value)}
+                onChange={(e) => { setData(e.target.value); setCompetencia(proximaCompetencia(e.target.value).slice(0, 7)); }}
                 className={inputClass}
               />
             </div>
@@ -291,10 +296,11 @@ export function AdiantamentoForm({
               id="ad-comp"
               type="month"
               value={competencia}
-              onChange={(e) => setCompetencia(e.target.value)}
+              readOnly
               className={inputClass}
             />
           </div>
+          <ContaComprovanteFields prefix="ad" conta={contaId} setConta={setContaId} file={file} setFile={setFile} />
           <div>
             <label htmlFor="ad-motivo" className={labelClass}>
               Motivo *
@@ -311,7 +317,7 @@ export function AdiantamentoForm({
             <Button type="button" variant="outline" onClick={onClose} disabled={saving}>
               Cancelar
             </Button>
-            <Button type="submit" disabled={saving || !valor || !motivo.trim() || !competencia}>
+            <Button type="submit" disabled={saving || !contaId || !valor || !motivo.trim() || !competencia}>
               {saving ? "Registrando…" : "Registrar adiantamento"}
             </Button>
           </DialogFooter>

@@ -32,6 +32,9 @@ import { formatCurrencyBRL, formatDateOnlyISO, todayManausISO } from "@/lib/form
 export const Route = createFileRoute("/_authenticated/pecas")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+
       { title: "Peças e Custos — GESTÃO ITV Centro Técnico" },
       {
         name: "description",

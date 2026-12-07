@@ -50,8 +50,8 @@ export function VisaoGeralTab() {
 }
 
 export function FluxoTab() {
-  const from = todayManausISO();
-  const to = useMemo(() => new Date(Date.parse(`${from}T12:00:00Z`) + 29 * 86_400_000).toISOString().slice(0, 10), [from]);
+  const [from, setFrom] = useState(todayManausISO());
+  const [to, setTo] = useState(() => new Date(Date.parse(`${todayManausISO()}T12:00:00Z`) + 29 * 86_400_000).toISOString().slice(0, 10));
   const fluxoQuery = useQuery({ queryKey: ["financeiro", "fluxo", from, to], queryFn: () => rpcFin<FinanceiroFluxo>("financeiro_fluxo", { p_from: from, p_to: to }) });
   const fluxo = fluxoQuery.data;
   const projecao = useMemo(() => {
@@ -70,9 +70,10 @@ export function FluxoTab() {
     return { pontos, primeiroNegativo, d7: ate(7), d15: ate(15), d30: ate(30) };
   }, [fluxo]);
 
-  if (fluxoQuery.isLoading) return <FinanceiroLoading linhas={3} />;
-  if (fluxoQuery.error) return <FinanceiroError mensagem={(fluxoQuery.error as Error).message} onRetry={() => void fluxoQuery.refetch()} />;
-  if (!fluxo || !projecao) return <FinanceiroEmpty titulo="Sem projeção para os próximos 30 dias" descricao="Os lançamentos e contas futuras aparecerão aqui." acao="Tentar de novo" onAcao={() => void fluxoQuery.refetch()} />;
+  const controles = <div className="flex flex-wrap gap-3"><div><label htmlFor="fluxo-inicio" className={labelClass}>De</label><input id="fluxo-inicio" type="date" value={from} onChange={e => setFrom(e.target.value)} className={inputClass} /></div><div><label htmlFor="fluxo-fim" className={labelClass}>Até</label><input id="fluxo-fim" type="date" value={to} onChange={e => setTo(e.target.value)} className={inputClass} /></div></div>;
+  if (fluxoQuery.isLoading) return <div className="space-y-4">{controles}<FinanceiroLoading linhas={3} /></div>;
+  if (fluxoQuery.error) return <div className="space-y-4">{controles}<FinanceiroError mensagem={(fluxoQuery.error as Error).message} onRetry={() => void fluxoQuery.refetch()} /></div>;
+  if (!fluxo || !projecao) return <div className="space-y-4">{controles}<FinanceiroEmpty titulo="Sem projeção no período" descricao="Os lançamentos e contas futuras aparecerão aqui." acao="Tentar de novo" onAcao={() => void fluxoQuery.refetch()} /></div>;
 
   const { pontos, d7, d15, d30 } = projecao;
   const alertaNegativo = pontos.find((ponto) => ponto.saldo < 0) ?? null;
@@ -86,6 +87,7 @@ export function FluxoTab() {
 
   return (
     <div className="space-y-4">
+      {controles}
       {alertaNegativo && <div className="rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-sm"><strong>Atenção:</strong> projeção negativa em <strong>{formatDateOnlyISO(alertaNegativo.data)}</strong> — saldo de <strong className="text-destructive">{money(alertaNegativo.saldo)}</strong>.</div>}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <KpiCard label="Saldo inicial (hoje)" value={money(fluxo.saldo_inicial)} sub="Receita líquida acumulada do Caixa" />
@@ -105,6 +107,7 @@ export function FluxoTab() {
           <tbody>{pontos.map((p) => <tr key={p.data} className={cn("border-b border-border last:border-0", p.saldo < 0 && "bg-destructive/5")}><td className="px-4 py-1.5">{formatDateOnlyISO(p.data)}</td><td className="px-4 py-1.5 text-right text-primary tabular-nums">{money(p.entradas)}</td><td className="px-4 py-1.5 text-right text-destructive tabular-nums">{money(p.saidas)}</td><td className={cn("px-4 py-1.5 text-right font-semibold tabular-nums", p.saldo < 0 ? "text-destructive" : "text-foreground")}>{money(p.saldo)}</td></tr>)}</tbody>
         </table>
       </div>
+      <section className="space-y-2"><h3 className="font-display font-bold">Pagamentos da folha por conta de saída</h3><ul className="divide-y divide-border">{!fluxo.folha_pagamentos?.length && <li className="py-3 text-sm text-muted-foreground">Sem pagamentos de folha no período.</li>}{fluxo.folha_pagamentos?.map(p => <li key={p.id} className="flex flex-wrap justify-between gap-3 py-3 text-sm"><div><p className="font-semibold">{p.colaborador}</p><p className="text-xs text-muted-foreground">{formatDateOnlyISO(p.data)} · {p.conta ?? "Conta não informada"}</p></div><span className="text-right font-bold text-destructive tabular-nums">{money(p.valor)}</span></li>)}</ul></section>
     </div>
   );
 }

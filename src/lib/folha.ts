@@ -125,12 +125,14 @@ export interface FolhaPagamento {
   data_pagamento: string;
   valor: number;
   forma_pagamento_id: string | null;
+  conta_bancaria_id: string | null;
   comprovante_path: string | null;
   observacao: string | null;
   estorno_de_id: string | null;
   motivo_estorno: string | null;
   created_at: string;
   forma?: { nome: string } | null;
+  conta?: { nome: string } | null;
   colaborador?: { nome: string } | null;
 }
 

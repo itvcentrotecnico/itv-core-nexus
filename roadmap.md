@@ -44,7 +44,7 @@
 - [x] Etapa 3 — Despesa rápida com comprovante privado e OS → custo da OS
 - [x] Etapa 4 — Contas fixas e separação por natureza concluída
 - [ ] Etapa 5 — Empréstimos e financiamentos — aguardando autorização
-- [ ] Etapa 6 — Folha Gerencial (inclui comissões de técnicos) — aguardando autorização
+- [x] Etapa 6 — Folha Gerencial integrada ao Financeiro — comissões, salários, pagamentos, adiantamentos e relatórios; 80 testes e transações desfeitas
 - [ ] Etapa 7 — Hoje no Financeiro — aguardando autorização
 
 ## Etapa 4 — Despesas fixas e variáveis
@@ -64,3 +64,9 @@
 - [x] Mover Contas a Receber para seção própria e ajustar + Lançar, badges e atalhos do Hoje
 - [x] Aplicar Grade/Lista lembrada e completar filtros, pagamentos diretos e em lote
 - [x] Testar em 390px e 1280px sem alterar regras, dados ou permissões
+
+## Etapa 6 — Folha Gerencial
+- [x] Estender importação de entregas, pagamento/estorno transacional e bloqueio de salários sem duplicar estruturas
+- [x] Integrar salários, conta de saída, comprovantes e adiantamentos nas telas existentes
+- [x] Integrar Hoje, Fluxo, DRE e relatório de custo de pessoal sem duplicidade
+- [x] Validar regras em transações desfeitas e telas autenticadas em 390px e 1280px; pagamentos preparados com exemplos visuais, sem gravar dados reais

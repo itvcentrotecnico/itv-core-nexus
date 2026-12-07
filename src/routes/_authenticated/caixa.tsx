@@ -33,6 +33,9 @@ import {
 export const Route = createFileRoute("/_authenticated/caixa")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+
       { title: "Caixa Diário — GESTÃO ITV Centro Técnico" },
       { name: "description", content: "Registro das movimentações diárias de caixa da operação." },
       { property: "og:title", content: "Caixa Diário — GESTÃO ITV Centro Técnico" },
