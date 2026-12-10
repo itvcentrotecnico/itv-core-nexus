@@ -12,18 +12,13 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const SITE_URL_PADRAO = "https://itvcentrotecnico.lovable.app";
 
-/** Aceita apenas origens do próprio sistema; qualquer outra cai no domínio publicado. */
-function resolverOrigem(origem?: string | null): string {
-  if (!origem) return SITE_URL_PADRAO;
-  try {
-    const url = new URL(origem);
-    const host = url.hostname;
-    const permitido =
-      host === "localhost" || host.endsWith(".lovable.app") || host.endsWith(".lovableproject.com");
-    return permitido ? url.origin : SITE_URL_PADRAO;
-  } catch {
-    return SITE_URL_PADRAO;
-  }
+/**
+ * Links de convite/recuperação SEMPRE apontam para o domínio publicado.
+ * Domínios de preview exigem login no editor (caíam na tela do lovable.dev).
+ * O parâmetro é ignorado de propósito; mantido só por compatibilidade.
+ */
+function resolverOrigem(_origem?: string | null): string {
+  return SITE_URL_PADRAO;
 }
 
 const conviteSchema = z.object({

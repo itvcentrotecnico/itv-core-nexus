@@ -4,6 +4,7 @@ import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
+import { publicAppUrl } from "@/lib/app-url";
 import { useSession } from "@/hooks/use-auth";
 import { registrarEventoSeguranca } from "@/lib/seguranca";
 import logoColor from "@/assets/itv-logo-color.png.asset.json";
@@ -85,7 +86,7 @@ function AuthPage() {
 
       // Recuperação de senha
       const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-        redirectTo: `${window.location.origin}/reset-password`,
+        redirectTo: `${publicAppUrl() ?? "https://itvcentrotecnico.lovable.app"}/reset-password`,
       });
       if (resetError) {
         setError("Não foi possível enviar o e-mail de recuperação. Tente novamente.");

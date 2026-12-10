@@ -40,7 +40,21 @@ function ResetPasswordPage() {
       if (event === "PASSWORD_RECOVERY") setReady(true);
     });
 
-    // Se a sessão já foi hidratada a partir do hash, libera o formulário.
+    // Formato PKCE: ?code=... (troca pelo token de sessão).
+    const params = new URLSearchParams(window.location.search);
+    const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    const erroLink = params.get("error_description") ?? hash.get("error_description");
+    if (erroLink) setError("Este link expirou ou já foi usado. Solicite um novo em \"Esqueci minha senha\".");
+    const code = params.get("code");
+    if (code) {
+      supabase.auth.exchangeCodeForSession(code).then(({ error: exErr }) => {
+        if (exErr) setError("Este link expirou ou já foi usado. Solicite um novo em \"Esqueci minha senha\".");
+        else setReady(true);
+        window.history.replaceState(null, "", "/reset-password");
+      });
+    }
+
+    // Formato hash (#access_token=...&type=recovery) ou sessão já hidratada.
     supabase.auth.getSession().then(({ data }) => {
       if (data.session) setReady(true);
     });
@@ -90,8 +104,8 @@ function ResetPasswordPage() {
 
           {!ready ? (
             <p className="mt-3 text-sm text-muted-foreground">
-              Validando o link de recuperação… Se esta mensagem persistir, solicite um novo link na
-              tela de login.
+              {error ??
+                "Validando o link de recuperação… Se esta mensagem persistir, solicite um novo link na tela de login."}
             </p>
           ) : (
             <form onSubmit={handleSubmit} className="mt-5 space-y-4">

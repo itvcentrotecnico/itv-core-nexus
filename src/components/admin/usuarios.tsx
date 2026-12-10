@@ -15,6 +15,7 @@ import {
   type UsuarioStatus,
 } from "@/lib/admin";
 import { convidarUsuario, reenviarConvite } from "@/lib/usuarios.functions";
+import { publicAppUrl } from "@/lib/app-url";
 import { inputClass, labelClass } from "@/lib/caixa";
 import {
   BotaoAcao,
@@ -101,7 +102,7 @@ function ConviteDialog({
           email: email.trim(),
           colaboradorId: colaboradorId || null,
           role,
-          origem: window.location.origin,
+          origem: publicAppUrl() ?? undefined,
         },
       });
       if (!res.ok) {
@@ -390,7 +391,7 @@ export function AdminUsuarios() {
                       setReenviando(u.id);
                       try {
                         const res = await reenviar({
-                          data: { userId: u.id, email: u.email, origem: window.location.origin },
+                          data: { userId: u.id, email: u.email, origem: publicAppUrl() ?? undefined },
                         });
                         if (res.ok) toast.success(res.message);
                         else toast.error("Não foi possível reenviar", { description: res.message });
