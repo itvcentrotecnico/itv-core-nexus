@@ -32,7 +32,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
     can(moduleKey, "visualizar_todos") ||
     can(moduleKey, "administrar");
   const boletos = useBoletosCompensacao(podeVer("caixa"));
-  const pedidosBoletos = boletos.data?.totais.para_pedir ?? 0;
+  const pedidosBoletos = boletos.data?.totais?.para_pedir ?? 0;
 
   return (
     <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-4" aria-label="Navegação principal">

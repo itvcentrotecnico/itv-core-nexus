@@ -29,7 +29,7 @@ export function BottomNav({
 }) {
   const ordem = roles.map((r) => PRIORIDADE[r]).find(Boolean) ?? PADRAO;
   const boletos = useBoletosCompensacao(podeVer("caixa"));
-  const pedidosBoletos = boletos.data?.totais.para_pedir ?? 0;
+  const pedidosBoletos = boletos.data?.totais?.para_pedir ?? 0;
 
   const itens = ordem
     .map((key) => TODOS.find((i) => i.moduleKey === key))
