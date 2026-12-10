@@ -28,6 +28,7 @@ import type { CustosIndicadores } from "@/lib/custos";
 import type { ComissoesIndicadores } from "@/lib/comissoes";
 import type { ProducaoFilaIndicadores } from "@/lib/producao";
 import { cn } from "@/lib/utils";
+import { TecnicoPainel } from "@/components/metas/tecnico-painel";
 import { formatCurrencyBRL, todayManausISO } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
@@ -222,6 +223,30 @@ function kpiValue(
 }
 
 function DashboardPage() {
+  const { isAdmin, can, profile, isLoading } = useAccess();
+  if (isLoading) return <p className="text-sm text-muted-foreground">Carregando…</p>;
+  if (!isAdmin && !can("dashboard", "visualizar")) return <VisaoPessoal tecnicoId={profile?.id} />;
+  return <DashboardEmpresa />;
+}
+
+function VisaoPessoal({ tecnicoId }: { tecnicoId: string | undefined }) {
+  const range = useMemo(() => periodRange("mes", "", ""), []);
+  return (
+    <div className="mx-auto max-w-7xl space-y-6">
+      <div>
+        <h1 className="font-display text-2xl font-bold text-foreground">Visão Geral</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Seu desempenho no mês</p>
+      </div>
+      {tecnicoId && range ? (
+        <TecnicoPainel tecnicoId={tecnicoId} range={range} />
+      ) : (
+        <p className="text-sm text-muted-foreground">Sem dados</p>
+      )}
+    </div>
+  );
+}
+
+function DashboardEmpresa() {
   const { isAdmin, can } = useAccess();
   const [period, setPeriod] = useState<Period>("mes");
   const [customFrom, setCustomFrom] = useState("");

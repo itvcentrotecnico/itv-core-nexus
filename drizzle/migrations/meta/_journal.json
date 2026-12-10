@@ -302,6 +302,13 @@
       "when": 1796928556175,
       "tag": "0042_producao_garantia_permissao_operacional",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1796929504460,
+      "tag": "0043_tecnico_sem_numeros_empresa",
+      "breakpoints": true
     }
   ]
 }
