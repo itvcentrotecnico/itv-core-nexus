@@ -34,6 +34,7 @@ export function AdminRegrasComissao() {
       const { data: rows, error } = await supabase
         .from("regras_comissao")
         .select("*, tecnico:profiles!regras_comissao_tecnico_id_fkey(full_name)")
+        .is("modalidade", null)
         .order("inicio_vigencia", { ascending: false });
       if (error) throw error;
       return (rows ?? []) as unknown as RegraRow[];

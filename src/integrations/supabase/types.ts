@@ -1547,6 +1547,9 @@ export type Database = {
           observacao: string | null
           os: string
           percentual: number | null
+          premio_faixa: Json | null
+          premio_mes: string | null
+          premio_quantidade: number | null
           receita_liquida: number
           regra_comissao_id: string | null
           status: Database["public"]["Enums"]["comissao_status"]
@@ -1587,6 +1590,9 @@ export type Database = {
           observacao?: string | null
           os: string
           percentual?: number | null
+          premio_faixa?: Json | null
+          premio_mes?: string | null
+          premio_quantidade?: number | null
           receita_liquida?: number
           regra_comissao_id?: string | null
           status?: Database["public"]["Enums"]["comissao_status"]
@@ -1626,6 +1632,9 @@ export type Database = {
           observacao?: string | null
           os?: string
           percentual?: number | null
+          premio_faixa?: Json | null
+          premio_mes?: string | null
+          premio_quantidade?: number | null
           receita_liquida?: number
           regra_comissao_id?: string | null
           status?: Database["public"]["Enums"]["comissao_status"]
@@ -5053,6 +5062,7 @@ export type Database = {
           os: string
           pecas_descricao: string | null
           polegadas: number | null
+          retorno_garantia: boolean
           servico_executado: string
           status: Database["public"]["Enums"]["producao_status"]
           tecnico_id: string
@@ -5079,6 +5089,7 @@ export type Database = {
           os: string
           pecas_descricao?: string | null
           polegadas?: number | null
+          retorno_garantia?: boolean
           servico_executado: string
           status?: Database["public"]["Enums"]["producao_status"]
           tecnico_id: string
@@ -5104,6 +5115,7 @@ export type Database = {
           os?: string
           pecas_descricao?: string | null
           polegadas?: number | null
+          retorno_garantia?: boolean
           servico_executado?: string
           status?: Database["public"]["Enums"]["producao_status"]
           tecnico_id?: string
@@ -5389,6 +5401,7 @@ export type Database = {
           fim_vigencia: string | null
           id: string
           inicio_vigencia: string
+          modalidade: string | null
           observacao: string | null
           percentual: number | null
           servico_descricao: string | null
@@ -5406,6 +5419,7 @@ export type Database = {
           fim_vigencia?: string | null
           id?: string
           inicio_vigencia: string
+          modalidade?: string | null
           observacao?: string | null
           percentual?: number | null
           servico_descricao?: string | null
@@ -5422,6 +5436,7 @@ export type Database = {
           fim_vigencia?: string | null
           id?: string
           inicio_vigencia?: string
+          modalidade?: string | null
           observacao?: string | null
           percentual?: number | null
           servico_descricao?: string | null
@@ -5451,6 +5466,42 @@ export type Database = {
             columns: ["updated_by"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      regras_comissao_faixas: {
+        Row: {
+          created_at: string
+          id: string
+          maximo: number | null
+          minimo: number
+          regra_id: string
+          valor: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          maximo?: number | null
+          minimo: number
+          regra_id: string
+          valor: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          maximo?: number | null
+          minimo?: number
+          regra_id?: string
+          valor?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "regras_comissao_faixas_regra_id_fkey"
+            columns: ["regra_id"]
+            isOneToOne: false
+            referencedRelation: "regras_comissao"
             referencedColumns: ["id"]
           },
         ]
@@ -6499,6 +6550,12 @@ export type Database = {
         Args: { p_from: string; p_origem: string; p_to: string }
         Returns: number
       }
+      _premio_apurar: { Args: { p_ator: string; p_mes: string }; Returns: Json }
+      _premio_contagem: {
+        Args: { p_mes: string; p_tecnico: string }
+        Returns: Json
+      }
+      _premio_faixa: { Args: { p_qtd: number; p_regra: string }; Returns: Json }
       _receitas_linhas: {
         Args: { p_from: string; p_to: string }
         Returns: Json
@@ -6525,6 +6582,7 @@ export type Database = {
         }
         Returns: string
       }
+      _ultimo_dia_util: { Args: { p_mes: string }; Returns: string }
       admin_auditoria: {
         Args: {
           p_action?: string
@@ -7957,6 +8015,31 @@ export type Database = {
       operacional_semana: { Args: { p_ref?: string }; Returns: Json }
       operacional_semana_inicio: { Args: { p_ref: string }; Returns: string }
       origens_listar: { Args: Record<PropertyKey, never>; Returns: Json }
+      premio_desconto_lancar: {
+        Args: { p_comissao_id: string; p_motivo: string; p_valor: number }
+        Returns: Json
+      }
+      premio_desempenho_apurar: { Args: { p_mes: string }; Returns: Json }
+      premio_desempenho_painel: {
+        Args: { p_mes?: string; p_tecnico_id?: string }
+        Returns: Json
+      }
+      premio_desempenho_rolagem: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      premio_regra_salvar: {
+        Args: {
+          p_ativo?: boolean
+          p_faixas: Json
+          p_fim: string
+          p_inicio: string
+          p_observacao?: string
+          p_regra_id: string
+          p_tecnico_id: string
+        }
+        Returns: Json
+      }
       producao_atualizar: {
         Args: {
           p_cliente: string
@@ -7984,6 +8067,10 @@ export type Database = {
       producao_enviar: { Args: { p_id: string }; Returns: Json }
       producao_fila_indicadores: {
         Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      producao_marcar_garantia: {
+        Args: { p_garantia: boolean; p_id: string; p_motivo?: string }
         Returns: Json
       }
       producao_meus_indicadores: {

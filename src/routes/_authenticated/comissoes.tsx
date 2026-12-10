@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { KpiCard } from "@/routes/_authenticated/caixa";
 import { RegraForm } from "@/components/comissoes/regra-form";
+import { PremioGestao } from "@/components/comissoes/premio-gestao";
 import {
   AjusteDialog,
   CancelarComissaoDialog,
@@ -171,6 +172,7 @@ function ComissoesPage() {
       const { data, error } = await supabase
         .from("regras_comissao")
         .select("*, tecnico:profiles!regras_comissao_tecnico_id_fkey(full_name)")
+        .is("modalidade", null)
         .order("inicio_vigencia", { ascending: false });
       if (error) throw error;
       return (data ?? []) as unknown as RegraComissao[];
@@ -324,6 +326,7 @@ function ComissoesPage() {
             <TabsTrigger value="comissoes">Comissões</TabsTrigger>
             <TabsTrigger value="tecnicos">Por Técnico</TabsTrigger>
             <TabsTrigger value="pagamentos">Pagamentos</TabsTrigger>
+            <TabsTrigger value="premio">Prêmio por desempenho</TabsTrigger>
             {podeAdministrar && <TabsTrigger value="regras">Regras</TabsTrigger>}
           </TabsList>
 
@@ -441,6 +444,14 @@ function ComissoesPage() {
                 </TableBody>
               </Table>
             </div>
+          </TabsContent>
+
+          <TabsContent value="premio" className="mt-4">
+            <PremioGestao
+              podeAprovar={podeAprovar}
+              podeDescontar={podeAjustar || podeAprovar}
+              podeAdministrar={podeAdministrar}
+            />
           </TabsContent>
 
           {podeAdministrar && (

@@ -281,6 +281,27 @@
       "when": 1796673885658,
       "tag": "0039_escalas_v4_proteger_reabertura",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1796928304760,
+      "tag": "0040_premio_desempenho_faixas",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1796928326567,
+      "tag": "0041_escalas_v4_incluir_ewerton",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1796928556175,
+      "tag": "0042_producao_garantia_permissao_operacional",
+      "breakpoints": true
     }
   ]
 }

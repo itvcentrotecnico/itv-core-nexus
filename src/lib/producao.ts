@@ -26,6 +26,7 @@ export interface ProducaoRegistro {
   id: string;
   tecnico_id: string;
   os: string;
+  retorno_garantia?: boolean;
   data_execucao: string;
   cliente: string | null;
   marca_tv: string | null;

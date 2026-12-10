@@ -8,6 +8,7 @@ import type { MetasTecnicoPainelResult } from "@/lib/metas";
 import { STATUS_META, TIPO_META_TECNICO_LABEL } from "@/lib/metas";
 import { NivelBadge, ProgressBarMeta, rpcMetas } from "@/components/metas/shared";
 import { cn } from "@/lib/utils";
+import { PremioCard } from "@/components/comissoes/premio-card";
 
 /** Painel individual do técnico: meta atual, ritmo, projeção e qualidade. */
 export function TecnicoPainel({
@@ -77,6 +78,7 @@ export function TecnicoPainel({
 
   return (
     <div className="space-y-6">
+      <PremioCard tecnicoId={tecnicoId} />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kpi
           titulo="Produção validada"

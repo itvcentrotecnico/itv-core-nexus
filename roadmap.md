@@ -88,3 +88,9 @@
 - [ ] Publicar semanas e confirmar leitura individual — bloqueado: Adriano Souza ativo, mas sem user_id/acesso individual vinculado; não contornar o bloqueio
 - [x] Ativar manutenção semanal do horizonte de oito semanas às 06h Manaus; cron ativo, publicação depende do mesmo acesso
 - [x] Validar 93 jornadas de 42h, alternância, duplas, feriados e permissões; 35 testes, transações desfeitas e telas 390px/1280px; entregar tabela e resultados
+
+## Admissão Ewerton (11/12/2026)
+- [x] Login vinculado ao colaborador (convite reenviável pela tela de Usuários)
+- [x] Vale Alimentação R$ 440 e Vale Transporte R$ 312 na folha
+- [x] Prêmio por desempenho por faixa (regra, apuração, desconto autorizado, painel do técnico, folha)
+- [x] Ewerton no Grupo 2 da escala 5x2 42h

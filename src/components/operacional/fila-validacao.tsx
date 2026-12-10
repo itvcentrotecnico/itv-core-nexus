@@ -340,6 +340,28 @@ export function FilaValidacao() {
               <Button size="sm" variant="outline" onClick={() => setDetalhe(r)}>
                 Detalhes e fotos
               </Button>
+              {podeValidar && r.status !== "cancelado" && (
+                <Button
+                  size="sm"
+                  variant={r.retorno_garantia ? "secondary" : "outline"}
+                  onClick={async () => {
+                    try {
+                      const res = await rpcProd<{ ok?: boolean; message?: string }>("producao_marcar_garantia", {
+                        p_id: r.id,
+                        p_garantia: !r.retorno_garantia,
+                        p_motivo: null,
+                      });
+                      if (res?.ok === false) throw new Error(res.message ?? "Não foi possível marcar.");
+                      toast.success(r.retorno_garantia ? "Retorno em garantia desmarcado." : "Marcado como retorno em garantia (não conta no prêmio).");
+                      void queryClient.invalidateQueries({ queryKey: ["operacional", "fila"] });
+                    } catch (e) {
+                      toast.error(e instanceof Error ? e.message : "Não foi possível marcar.");
+                    }
+                  }}
+                >
+                  {r.retorno_garantia ? "Retorno em garantia ✓" : "Retorno em garantia"}
+                </Button>
+              )}
               {podeValidar && r.status !== "validado" && (
                 <Button size="sm" onClick={() => abrir("validar", r)}>
                   Validar
