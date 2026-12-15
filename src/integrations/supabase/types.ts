@@ -6524,6 +6524,10 @@ export type Database = {
       }
     }
     Functions: {
+      _caixa_fechamento_recalcular: {
+        Args: { p_data: string }
+        Returns: undefined
+      }
       _contas_pagar_recalcular_status: {
         Args: { p_conta: string }
         Returns: undefined
