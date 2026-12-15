@@ -6,7 +6,7 @@ import type { EquipeExternaTv } from "@/lib/equipe-externa";
 import { STATUS_RITMO_LABEL, nomeCurto, percentualTecnico } from "@/lib/modo-tv";
 import { cn } from "@/lib/utils";
 import logoWhite from "@/assets/itv-logo-white.png.asset.json";
-import { LINHA_LABEL } from "@/lib/linhas-negocio";
+import { LINHA_LABEL, faturamentoServicosAcessorios } from "@/lib/linhas-negocio";
 
 /* ---------- Blocos base, dimensionados para leitura de 3 a 8 metros ---------- */
 
@@ -159,8 +159,13 @@ export function TelaMeta({ d, config }: { d: ModoTvIndicadores; config: ModoTvCo
   return (
     <div className="grid h-full grid-cols-12 grid-rows-6 gap-[1.2vw]">
       {config.mostrar_faturamento && (
-        <CardTv titulo="Faturamento do Mês" className="col-span-5 row-span-3 justify-center">
+        <CardTv titulo="Faturamento total da empresa · Mês" className="col-span-5 row-span-3 justify-center">
           <ValorGigante valor={formatCurrencyBRL(d.faturamento.mes)} tom="verde" />
+          <p className="mt-[0.6vw] text-[1vw] text-white/55">Inclui serviços, acessórios e venda de televisores</p>
+          {d.metas_linhas?.ok && <div className="mt-[0.8vw] space-y-[0.4vw] text-[1.05vw] text-white/75">
+            <p>Serviços + Acessórios (sem TVs): <strong>{formatCurrencyBRL(faturamentoServicosAcessorios(d.metas_linhas.linhas.find(l => l.linha === "servicos")?.realizado ?? 0, d.metas_linhas.linhas.find(l => l.linha === "acessorios")?.realizado ?? 0))}</strong></p>
+            <p>Venda de Televisores: <strong>{formatCurrencyBRL(d.metas_linhas.linhas.find(l => l.linha === "venda_tv")?.realizado ?? 0)}</strong></p>
+          </div>}
           <p className="mt-[0.8vw] text-[1.2vw] text-white/55">
             {d.faturamento.os} OS faturadas
             {config.mostrar_ticket_medio &&
@@ -471,7 +476,7 @@ export function TelaComparativo({ d }: { d: ModoTvIndicadores }) {
       </CardTv>
 
       <CardTv
-        titulo="Mesmo Período · Mês Anterior"
+        titulo="Faturamento total · Mês Anterior"
         className="col-span-4 row-span-3 justify-center"
       >
         <ValorGigante valor={formatCurrencyBRL(d.faturamento.mes_anterior_mesmo_periodo)} />

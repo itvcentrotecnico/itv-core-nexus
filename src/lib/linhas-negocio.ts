@@ -2,6 +2,10 @@ import type { GrupoReceita } from "@/lib/caixa";
 
 export const LINHAS = ["servicos", "venda_tv", "acessorios"] as const;
 export const LINHA_LABEL = { total: "Total", servicos: "Serviços", venda_tv: "Venda de TVs", acessorios: "Acessórios" };
+/** Presentation subtotal only: TVs must never enter Services + Accessories. */
+export function faturamentoServicosAcessorios(servicos: number, acessorios: number): number {
+  return (Math.round(servicos * 100) + Math.round(acessorios * 100)) / 100;
+}
 export interface ReceitaLinha {
   faturamento_bruto: number;
   descontos: number;

@@ -15,7 +15,7 @@ import {
 } from "@/lib/projecao";
 import { cn } from "@/lib/utils";
 import { MetasLinhasBarras } from "./metas-linhas";
-import type { MetasLinhas } from "@/lib/linhas-negocio";
+import { faturamentoServicosAcessorios, type MetasLinhas } from "@/lib/linhas-negocio";
 
 function iso(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -163,15 +163,20 @@ export function ProjecaoMesCard() {
         </span>
       </div>
 
-      {/* 1. Realizado em Serviços */}
+      {/* Company total, including all business lines. */}
       <p className="mt-4 font-display text-3xl font-bold text-card-foreground">
         {formatCurrencyBRL(p.faturamento)}
       </p>
       <p className="mt-1 text-xs text-muted-foreground">
-        Realizado Total ITV · faltam{" "}
+        Faturamento total da empresa · faltam{" "}
         {formatCurrencyBRL(Math.max(p.metas.piso - p.faturamento, 0))} para o piso ·{" "}
         {fmtDias(p.diasDecorridos)} dias operacionais decorridos
       </p>
+      <p className="mt-2 text-xs text-muted-foreground">Inclui serviços, acessórios e venda de televisores.</p>
+      {ind?.ok && <div className="mt-2 space-y-1 text-sm">
+        <p>Serviços + Acessórios (sem TVs): <strong className="tabular-nums">{formatCurrencyBRL(faturamentoServicosAcessorios(ind.receita_servicos ?? 0, ind.receita_acessorios ?? 0))}</strong></p>
+        <p>Venda de Televisores: <strong className="tabular-nums">{formatCurrencyBRL(ind.receita_venda_tv ?? 0)}</strong></p>
+      </div>}
       <div className="mt-5">
         {metasQuery.data?.ok && <MetasLinhasBarras dados={metasQuery.data} />}
         {metasQuery.isLoading && <div className="h-32 animate-pulse bg-muted" />}

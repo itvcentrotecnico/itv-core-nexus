@@ -30,6 +30,7 @@ import type { ProducaoFilaIndicadores } from "@/lib/producao";
 import { cn } from "@/lib/utils";
 import { TecnicoPainel } from "@/components/metas/tecnico-painel";
 import { formatCurrencyBRL, todayManausISO } from "@/lib/format";
+import { faturamentoServicosAcessorios } from "@/lib/linhas-negocio";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
@@ -66,6 +67,8 @@ const PERIODS: { key: Period; label: string }[] = [
 
 type KpiKey =
   | "faturamento"
+  | "servicos-acessorios"
+  | "televisores"
   | "liquida"
   | "ticket"
   | "os"
@@ -84,7 +87,9 @@ interface KpiDef {
 }
 
 const KPIS: KpiDef[] = [
-  { label: "Faturamento", icon: Wallet, format: "currency", key: "faturamento" },
+  { label: "Faturamento total da empresa", icon: Wallet, format: "currency", key: "faturamento" },
+  { label: "Faturamento de Serviços + Acessórios", icon: Wallet, format: "currency", key: "servicos-acessorios" },
+  { label: "Receita de Venda de Televisores", icon: Wallet, format: "currency", key: "televisores" },
   { label: "Receita Líquida", icon: TrendingUp, format: "currency", key: "liquida" },
   { label: "Custo de Peças", icon: Package, format: "currency", key: "custo-pecas" },
   { label: "Custos Diretos", icon: ArrowDownCircle, format: "currency", key: "custos-diretos" },
@@ -192,6 +197,8 @@ function kpiValue(
   if (!ind || !ind.ok) return vazio;
   const map: Record<string, number> = {
     faturamento: ind.faturamento_final,
+    "servicos-acessorios": faturamentoServicosAcessorios(ind.receita_servicos ?? 0, ind.receita_acessorios ?? 0),
+    televisores: ind.receita_venda_tv ?? 0,
     liquida: ind.receita_liquida,
     ticket: ind.ticket_medio,
     os: ind.os_faturadas,
@@ -203,8 +210,17 @@ function kpiValue(
     sub:
       ind.quantidade === 0 ? (
         "Sem lançamentos no período"
+      ) : kpi.key === "servicos-acessorios" ? (
+        <>
+          <span className="block">Não inclui venda de televisores</span>
+          <span className="block">Serviços: {formatCurrencyBRL(ind.receita_servicos ?? 0)}</span>
+          <span className="block">Acessórios: {formatCurrencyBRL(ind.receita_acessorios ?? 0)}</span>
+        </>
+      ) : kpi.key === "televisores" ? (
+        "Apresentada à parte; já incluída no total da empresa"
       ) : kpi.key === "faturamento" ? (
         <>
+          <span className="block">Inclui serviços, acessórios e venda de televisores</span>
           <span className="block">
             Serviços: {formatCurrencyBRL(ind.receita_servicos ?? 0)}
           </span>

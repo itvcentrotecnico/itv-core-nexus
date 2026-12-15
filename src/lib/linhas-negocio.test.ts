@@ -1,5 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { alertaLinha, ratearPagamentos, ratearTaxa } from "./linhas-negocio";
+import { alertaLinha, faturamentoServicosAcessorios, ratearPagamentos, ratearTaxa } from "./linhas-negocio";
+
+describe("Faturamento de Serviços + Acessórios", () => {
+  it("soma apenas serviços e acessórios, sem a receita de televisores", () => {
+    expect(faturamentoServicosAcessorios(470, 70)).toBe(540);
+  });
+  it("preserva os centavos do subtotal", () => {
+    expect(faturamentoServicosAcessorios(0.1, 0.2)).toBe(0.3);
+  });
+  it("mostra zero quando não há receitas", () => {
+    expect(faturamentoServicosAcessorios(0, 0)).toBe(0);
+  });
+});
 
 describe("Venda combinada — linhas e centavos", () => {
   it("separa Serviço 470 e Controle 70 com pagamento único 540", () => {

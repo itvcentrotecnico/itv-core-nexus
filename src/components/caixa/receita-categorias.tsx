@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { GRUPO_RECEITA_LABEL, round2, type GrupoReceita } from "@/lib/caixa";
 import { formatCurrencyBRL, formatDateOnlyISO } from "@/lib/format";
 import { mensagemErro } from "@/lib/erros";
+import { FaturamentoResumo } from "@/components/financeiro/faturamento-resumo";
 
 interface Linha {
   liquida_conta_receber_id?: string | null;
@@ -33,30 +34,9 @@ export function ReceitaCategorias({ lancamentos }: { lancamentos: Linha[] }) {
     };
   }, [lancamentos]);
 
-  const cards: [string, number][] = [
-    ["Faturamento total", t.total],
-    ["Serviços", t.servicos],
-    ["Acessórios", t.acessorios],
-    ["Venda de TVs", t.venda_tv],
-  ];
-
   return (
     <div className="space-y-2">
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {cards.map(([label, v], i) => (
-          <div
-            key={label}
-            className={`rounded-xl border bg-card p-3 ${i === 0 ? "border-primary/40" : "border-border"}`}
-          >
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-              {label}
-            </p>
-            <p className="mt-1 font-display text-lg font-bold text-card-foreground">
-              {formatCurrencyBRL(v)}
-            </p>
-          </div>
-        ))}
-      </div>
+      <FaturamentoResumo total={t.total} servicos={t.servicos} acessorios={t.acessorios} televisores={t.venda_tv} />
       {t.sem > 0 && (
         <p className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
           {formatCurrencyBRL(t.sem)} no período sem categoria — aguardando revisão da Gerência.

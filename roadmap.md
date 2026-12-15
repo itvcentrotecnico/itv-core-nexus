@@ -1,5 +1,9 @@
 # Roadmap
 
+## Clareza do faturamento
+- [x] Destacar total da empresa, Serviços + Acessórios sem TVs e Venda de Televisores à parte na Visão Geral, Caixa e relatórios
+- [x] Conferir subtotal (12 testes), valores de novembro na Visão Geral e Financeiro, composição no Caixa e Modo TV, computador e celular
+
 ## Escalas e Jornadas — Etapa 1
 - [x] Intervalos com horários, proposta editável de sete posições em rascunho, cobertura por faixa e conferência; 19 testes e tela autenticada/celular conferidos
 - [x] Persistir escalas, parâmetros e versões com acesso individual e gestão autorizada
