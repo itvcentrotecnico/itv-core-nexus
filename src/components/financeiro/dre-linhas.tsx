@@ -4,7 +4,8 @@ import { formatCurrencyBRL } from "@/lib/format";
 const campos: { label: string; campo: keyof DreLinha; percentual?: boolean }[] = [
   {label:"Faturamento bruto",campo:"faturamento_bruto"},
   {label:"(−) Descontos",campo:"descontos"},
-  {label:"= Valor final",campo:"valor_final"},
+  {label:"(−) Estornos",campo:"estornos"},
+  {label:"= Valor final (líquido de estornos)",campo:"valor_final"},
   {label:"(−) Taxas de recebimento",campo:"taxas_recebimento"},
   {label:"= Receita líquida",campo:"receita_liquida"},
   {label:"(−) Custos diretos / CMV",campo:"custos_diretos"},

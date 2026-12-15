@@ -1,11 +1,13 @@
 import { formatCurrencyBRL } from "@/lib/format";
 import { faturamentoServicosAcessorios } from "@/lib/linhas-negocio";
 
-export function FaturamentoResumo({ total, servicos, acessorios, televisores }: {
+export function FaturamentoResumo({ total, servicos, acessorios, televisores, estornos = 0 }: {
   total: number;
   servicos: number;
   acessorios: number;
   televisores: number;
+  /** Estornos do período, já descontados dos valores acima. */
+  estornos?: number;
 }) {
   const cards = [
     { titulo: "Faturamento total da empresa", valor: total, detalhe: "Inclui serviços, acessórios e venda de televisores" },
@@ -21,5 +23,6 @@ export function FaturamentoResumo({ total, servicos, acessorios, televisores }: 
       </div>)}
     </div>
     <p className="text-xs text-muted-foreground">Serviços: <strong>{formatCurrencyBRL(servicos)}</strong> · Acessórios: <strong>{formatCurrencyBRL(acessorios)}</strong>. Faturamento após descontos, antes das taxas de recebimento.</p>
+    {estornos > 0 && <p className="rounded-md border border-border bg-card px-3 py-2 text-xs text-muted-foreground">Antes dos estornos: <strong className="text-foreground">{formatCurrencyBRL(Math.round((total + estornos) * 100) / 100)}</strong> · (−) Estornos: <strong className="text-destructive">{formatCurrencyBRL(estornos)}</strong> · = Líquido: <strong className="text-foreground">{formatCurrencyBRL(total)}</strong>. Os valores acima já estão líquidos de estornos.</p>}
   </section>;
 }

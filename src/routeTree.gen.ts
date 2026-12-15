@@ -23,6 +23,7 @@ import { Route as AuthenticatedComissoesRouteImport } from './routes/_authentica
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedEscalasRouteImport } from './routes/_authenticated/escalas'
 import { Route as AuthenticatedEstoqueRouteImport } from './routes/_authenticated/estoque'
+import { Route as AuthenticatedEstornosRouteImport } from './routes/_authenticated/estornos'
 import { Route as AuthenticatedFinanceiroRouteImport } from './routes/_authenticated/financeiro'
 import { Route as AuthenticatedGerenciaOperacionalRouteImport } from './routes/_authenticated/gerencia-operacional'
 import { Route as AuthenticatedMetasRouteImport } from './routes/_authenticated/metas'
@@ -123,6 +124,11 @@ const AuthenticatedEscalasRoute = AuthenticatedEscalasRouteImport.update({
 const AuthenticatedEstoqueRoute = AuthenticatedEstoqueRouteImport.update({
   id: '/estoque',
   path: '/estoque',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedEstornosRoute = AuthenticatedEstornosRouteImport.update({
+  id: '/estornos',
+  path: '/estornos',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedFinanceiroRoute = AuthenticatedFinanceiroRouteImport.update({
@@ -306,6 +312,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/escalas': typeof AuthenticatedEscalasRoute
   '/estoque': typeof AuthenticatedEstoqueRoute
+  '/estornos': typeof AuthenticatedEstornosRoute
   '/financeiro': typeof AuthenticatedFinanceiroRoute
   '/gerencia-operacional': typeof AuthenticatedGerenciaOperacionalRouteWithChildren
   '/metas': typeof AuthenticatedMetasRoute
@@ -350,6 +357,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/escalas': typeof AuthenticatedEscalasRoute
   '/estoque': typeof AuthenticatedEstoqueRoute
+  '/estornos': typeof AuthenticatedEstornosRoute
   '/financeiro': typeof AuthenticatedFinanceiroRoute
   '/metas': typeof AuthenticatedMetasRoute
   '/minha-escala': typeof AuthenticatedMinhaEscalaRoute
@@ -395,6 +403,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/escalas': typeof AuthenticatedEscalasRoute
   '/_authenticated/estoque': typeof AuthenticatedEstoqueRoute
+  '/_authenticated/estornos': typeof AuthenticatedEstornosRoute
   '/_authenticated/financeiro': typeof AuthenticatedFinanceiroRoute
   '/_authenticated/gerencia-operacional': typeof AuthenticatedGerenciaOperacionalRouteWithChildren
   '/_authenticated/metas': typeof AuthenticatedMetasRoute
@@ -441,6 +450,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/escalas'
     | '/estoque'
+    | '/estornos'
     | '/financeiro'
     | '/gerencia-operacional'
     | '/metas'
@@ -485,6 +495,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/escalas'
     | '/estoque'
+    | '/estornos'
     | '/financeiro'
     | '/metas'
     | '/minha-escala'
@@ -529,6 +540,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/_authenticated/escalas'
     | '/_authenticated/estoque'
+    | '/_authenticated/estornos'
     | '/_authenticated/financeiro'
     | '/_authenticated/gerencia-operacional'
     | '/_authenticated/metas'
@@ -668,6 +680,13 @@ declare module '@tanstack/react-router' {
       path: '/estoque'
       fullPath: '/estoque'
       preLoaderRoute: typeof AuthenticatedEstoqueRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/estornos': {
+      id: '/_authenticated/estornos'
+      path: '/estornos'
+      fullPath: '/estornos'
+      preLoaderRoute: typeof AuthenticatedEstornosRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/financeiro': {
@@ -943,6 +962,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedEscalasRoute: typeof AuthenticatedEscalasRoute
   AuthenticatedEstoqueRoute: typeof AuthenticatedEstoqueRoute
+  AuthenticatedEstornosRoute: typeof AuthenticatedEstornosRoute
   AuthenticatedFinanceiroRoute: typeof AuthenticatedFinanceiroRoute
   AuthenticatedGerenciaOperacionalRoute: typeof AuthenticatedGerenciaOperacionalRouteWithChildren
   AuthenticatedMetasRoute: typeof AuthenticatedMetasRoute
@@ -967,6 +987,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedEscalasRoute: AuthenticatedEscalasRoute,
   AuthenticatedEstoqueRoute: AuthenticatedEstoqueRoute,
+  AuthenticatedEstornosRoute: AuthenticatedEstornosRoute,
   AuthenticatedFinanceiroRoute: AuthenticatedFinanceiroRoute,
   AuthenticatedGerenciaOperacionalRoute:
     AuthenticatedGerenciaOperacionalRouteWithChildren,

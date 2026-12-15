@@ -375,7 +375,9 @@ export function LancamentosView({
 
   const acoes = (l: CaixaLancamento) => {
     const ativo = l.status === "ativo";
-    const temAcao = ativo && !diaBloqueado && (podeEditar || podeCancelar || podeEstornar);
+    // O estorno é lançado na data de hoje, então continua disponível mesmo com o dia da venda fechado.
+    const estornavel = podeEstornar && !l.liquida_conta_receber_id;
+    const temAcao = ativo && ((!diaBloqueado && (podeEditar || podeCancelar)) || estornavel);
     if (!temAcao) return null;
     return (
       <DropdownMenu>
@@ -389,19 +391,19 @@ export function LancamentosView({
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          {podeEditar && (
+          {podeEditar && !diaBloqueado && (
             <DropdownMenuItem onClick={() => onEdit(l)}>
               <Pencil className="mr-2 h-4 w-4" aria-hidden="true" />
               Editar
             </DropdownMenuItem>
           )}
-          {podeEstornar && (
+          {estornavel && (
             <DropdownMenuItem onClick={() => onEstornar(l)}>
               <RotateCcw className="mr-2 h-4 w-4" aria-hidden="true" />
               Estornar
             </DropdownMenuItem>
           )}
-          {podeCancelar && (
+          {podeCancelar && !diaBloqueado && (
             <DropdownMenuItem
               onClick={() => onCancel(l)}
               className="text-destructive focus:text-destructive"
@@ -526,11 +528,6 @@ export function LancamentosView({
             Cancelados no período{" "}
             <strong className="text-foreground">{resumo.canceladosQtd}</strong> ·{" "}
             {formatCurrencyBRL(resumo.canceladosValor)}
-          </span>
-          <span>
-            Estornados no período{" "}
-            <strong className="text-foreground">{resumo.estornadosQtd}</strong> ·{" "}
-            {formatCurrencyBRL(resumo.estornadosValor)}
           </span>
         </div>
       </div>

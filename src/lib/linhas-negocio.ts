@@ -9,6 +9,9 @@ export function faturamentoServicosAcessorios(servicos: number, acessorios: numb
 export interface ReceitaLinha {
   faturamento_bruto: number;
   descontos: number;
+  /** Valor final antes dos estornos; valor_final já vem líquido. */
+  valor_antes_estornos?: number;
+  estornos?: number;
   valor_final: number;
   taxas_recebimento: number;
   receita_liquida: number;

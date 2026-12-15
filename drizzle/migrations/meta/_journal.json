@@ -351,6 +351,27 @@
       "when": 1797370204240,
       "tag": "0049_escalas_v4_folga_fixa_segunda_sem_pares",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1797371342129,
+      "tag": "0050_estornos_base_caixa",
+      "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1797371553129,
+      "tag": "0051_estornos_indicadores_liquidos",
+      "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1797371619673,
+      "tag": "0052_relatorio_planejamento_agrupamento",
+      "breakpoints": true
     }
   ]
 }

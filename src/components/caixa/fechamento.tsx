@@ -126,6 +126,12 @@ export function FecharCaixaDialog({
             <dt className="text-muted-foreground">Receita líquida</dt>
             <dd className="font-semibold text-foreground">{formatCurrencyBRL(totais.liquida)}</dd>
           </div>
+          {(fisico?.estornos_total ?? 0) > 0 && (
+            <div className="flex justify-between">
+              <dt className="text-muted-foreground">Estornos do dia</dt>
+              <dd className="font-semibold text-destructive">− {formatCurrencyBRL(fisico?.estornos_total ?? 0)}</dd>
+            </div>
+          )}
           <div className="flex justify-between border-t border-border pt-2">
             <dt className="text-muted-foreground">Saldo inicial</dt>
             <dd className="font-medium text-foreground">
@@ -150,6 +156,12 @@ export function FecharCaixaDialog({
               − {formatCurrencyBRL(fisico?.sangrias ?? 0)}
             </dd>
           </div>
+          {(fisico?.estornos_dinheiro ?? 0) > 0 && (
+            <div className="flex justify-between">
+              <dt className="text-muted-foreground">Estornos em dinheiro</dt>
+              <dd className="font-medium text-foreground">− {formatCurrencyBRL(fisico?.estornos_dinheiro ?? 0)}</dd>
+            </div>
+          )}
           <div className="flex justify-between border-t border-border pt-2">
             <dt className="text-muted-foreground">Saldo físico esperado</dt>
             <dd className="font-semibold text-foreground">{formatCurrencyBRL(saldoEsperado)}</dd>

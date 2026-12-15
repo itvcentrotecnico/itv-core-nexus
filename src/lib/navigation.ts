@@ -10,6 +10,7 @@ import {
   Target,
   Truck,
   Tv,
+  Undo2,
   Users,
   Wallet,
   type LucideIcon,
@@ -46,6 +47,7 @@ export const NAV_SECTIONS: NavSection[] = [
         icon: Radar,
       },
       { moduleKey: "caixa", label: "Caixa Diário", to: "/caixa", icon: Wallet },
+      { moduleKey: "estornos", label: "Estornos", to: "/estornos", icon: Undo2 },
       {
         moduleKey: "producao",
         label: "Minha Produção",
@@ -100,6 +102,7 @@ export const ROUTE_MODULES: { prefix: string; moduleKey: string }[] = [
   { prefix: "/operacional", moduleKey: "operacional" },
   { prefix: "/central-operacional", moduleKey: "operacional" },
   { prefix: "/caixa", moduleKey: "caixa" },
+  { prefix: "/estornos", moduleKey: "estornos" },
   { prefix: "/estoque", moduleKey: "estoque" },
   { prefix: "/pecas", moduleKey: "pecas" },
   { prefix: "/comissao-entrega", moduleKey: "comissao_entrega" },

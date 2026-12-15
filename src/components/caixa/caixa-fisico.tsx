@@ -69,7 +69,7 @@ export function CaixaFisicoSection({ date, resumo, podeRegistrar, diaBloqueado }
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-6">
         <KpiCard label="Saldo inicial" value={formatCurrencyBRL(resumo?.saldo_inicial ?? 0)} />
         <KpiCard
           label="Entradas em dinheiro"
@@ -77,6 +77,7 @@ export function CaixaFisicoSection({ date, resumo, podeRegistrar, diaBloqueado }
         />
         <KpiCard label="Suprimentos" value={formatCurrencyBRL(resumo?.suprimentos ?? 0)} />
         <KpiCard label="Sangrias" value={formatCurrencyBRL(resumo?.sangrias ?? 0)} />
+        <KpiCard label="Estornos em dinheiro" value={formatCurrencyBRL(resumo?.estornos_dinheiro ?? 0)} sub="Devolvido ao cliente" />
         <KpiCard
           label="Saldo físico esperado"
           value={formatCurrencyBRL(resumo?.saldo_esperado ?? 0)}

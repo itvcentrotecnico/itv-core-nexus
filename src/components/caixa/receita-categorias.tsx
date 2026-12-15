@@ -16,7 +16,7 @@ interface Linha {
 }
 
 /** Cards de receita por categoria do período filtrado. Soma das 3 = Faturamento Total. */
-export function ReceitaCategorias({ lancamentos }: { lancamentos: Linha[] }) {
+export function ReceitaCategorias({ lancamentos, estornos }: { lancamentos: Linha[]; estornos?: { valor: number; servicos: number; acessorios: number; venda_tv: number } | undefined }) {
   const t = useMemo(() => {
     const r = { total: 0, servicos: 0, acessorios: 0, venda_tv: 0, sem: 0 };
     for (const l of lancamentos) {
@@ -26,17 +26,17 @@ export function ReceitaCategorias({ lancamentos }: { lancamentos: Linha[] }) {
       else r.sem += l.valor_final;
     }
     return {
-      total: round2(r.total),
-      servicos: round2(r.servicos),
-      acessorios: round2(r.acessorios),
-      venda_tv: round2(r.venda_tv),
+      total: round2(r.total - (estornos?.valor ?? 0)),
+      servicos: round2(r.servicos - (estornos?.servicos ?? 0)),
+      acessorios: round2(r.acessorios - (estornos?.acessorios ?? 0)),
+      venda_tv: round2(r.venda_tv - (estornos?.venda_tv ?? 0)),
       sem: round2(r.sem),
     };
-  }, [lancamentos]);
+  }, [lancamentos, estornos]);
 
   return (
     <div className="space-y-2">
-      <FaturamentoResumo total={t.total} servicos={t.servicos} acessorios={t.acessorios} televisores={t.venda_tv} />
+      <FaturamentoResumo total={t.total} servicos={t.servicos} acessorios={t.acessorios} televisores={t.venda_tv} estornos={estornos?.valor ?? 0} />
       {t.sem > 0 && (
         <p className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
           {formatCurrencyBRL(t.sem)} no período sem categoria — aguardando revisão da Gerência.

@@ -111,6 +111,8 @@ export interface CaixaFechamento {
   fechado_em: string;
   reaberto_em: string | null;
   motivo_reabertura: string | null;
+  estornos_total?: number;
+  estornos_dinheiro?: number;
   responsavel?: { full_name: string } | null;
   reabridor?: { full_name: string } | null;
 }
@@ -121,7 +123,10 @@ export interface CaixaIndicadores {
   quantidade: number;
   faturamento_bruto: number;
   descontos: number;
+  /** Líquido de estornos. */
   faturamento_final: number;
+  faturamento_antes_estornos?: number;
+  estornos?: number;
   taxas: number;
   receita_liquida: number;
   os_faturadas: number;

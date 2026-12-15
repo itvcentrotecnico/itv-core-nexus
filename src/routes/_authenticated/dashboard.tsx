@@ -231,6 +231,12 @@ function kpiValue(
           {semClassificacao > 0 && (
             <span className="block">Sem categoria: {formatCurrencyBRL(semClassificacao)}</span>
           )}
+          {(ind.estornos ?? 0) > 0 && (
+            <span className="block">
+              Antes dos estornos: {formatCurrencyBRL(ind.faturamento_antes_estornos ?? 0)} · estornos:{" "}
+              {formatCurrencyBRL(ind.estornos ?? 0)}
+            </span>
+          )}
         </>
       ) : (
         "Fonte: Caixa Diário"

@@ -89,37 +89,71 @@ export type Database = {
       }
       caixa_estornos: {
         Row: {
+          cancelado_em: string | null
+          cancelado_por: string | null
           created_at: string
+          data_estorno: string
           forma_estorno: string | null
           id: string
           lancamento_id: string
           motivo: string
+          motivo_cancelamento: string | null
+          motivo_codigo: string
           observacao: string | null
+          registro_id: string | null
           responsavel_id: string
+          status: string
+          updated_at: string
+          updated_by: string | null
           valor: number
         }
         ComputedFields: never
         Insert: {
+          cancelado_em?: string | null
+          cancelado_por?: string | null
           created_at?: string
+          data_estorno?: string
           forma_estorno?: string | null
           id?: string
           lancamento_id: string
           motivo: string
+          motivo_cancelamento?: string | null
+          motivo_codigo?: string
           observacao?: string | null
+          registro_id?: string | null
           responsavel_id: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
           valor: number
         }
         Update: {
+          cancelado_em?: string | null
+          cancelado_por?: string | null
           created_at?: string
+          data_estorno?: string
           forma_estorno?: string | null
           id?: string
           lancamento_id?: string
           motivo?: string
+          motivo_cancelamento?: string | null
+          motivo_codigo?: string
           observacao?: string | null
+          registro_id?: string | null
           responsavel_id?: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
           valor?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "caixa_estornos_cancelado_por_fkey"
+            columns: ["cancelado_por"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "caixa_estornos_lancamento_id_fkey"
             columns: ["lancamento_id"]
@@ -134,6 +168,13 @@ export type Database = {
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "caixa_estornos_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
         ]
       }
       caixa_fechamentos: {
@@ -143,6 +184,8 @@ export type Database = {
           dinheiro_esperado: number
           dinheiro_informado: number
           entradas_dinheiro: number
+          estornos_dinheiro: number
+          estornos_total: number
           faturamento_total: number
           fechado_em: string
           id: string
@@ -167,6 +210,8 @@ export type Database = {
           dinheiro_esperado?: number
           dinheiro_informado?: number
           entradas_dinheiro?: number
+          estornos_dinheiro?: number
+          estornos_total?: number
           faturamento_total?: number
           fechado_em?: string
           id?: string
@@ -190,6 +235,8 @@ export type Database = {
           dinheiro_esperado?: number
           dinheiro_informado?: number
           entradas_dinheiro?: number
+          estornos_dinheiro?: number
+          estornos_total?: number
           faturamento_total?: number
           fechado_em?: string
           id?: string
@@ -6538,6 +6585,22 @@ export type Database = {
         Args: { p_data: string }
         Returns: undefined
       }
+      _caixa_receitas_liquidas: {
+        Args: { p_from: string; p_to: string }
+        Returns: {
+          cliente: string
+          data_lancamento: string
+          desconto: number
+          grupo_receita: Database["public"]["Enums"]["grupo_receita"]
+          lanc: number
+          os: string
+          os_ref: string
+          receita_liquida: number
+          taxas_total: number
+          valor_bruto: number
+          valor_final: number
+        }[]
+      }
       _contas_pagar_recalcular_status: {
         Args: { p_conta: string }
         Returns: undefined
@@ -6554,6 +6617,24 @@ export type Database = {
       _escalas_v4_tipo: { Args: { p_inicio: string }; Returns: string }
       _escalas_verificar_anterior: {
         Args: { p_equipe: Json; p_regras: Json }
+        Returns: Json
+      }
+      _estornos_linhas: {
+        Args: { p_from: string; p_to: string }
+        Returns: Json
+      }
+      _estornos_motivo_label: { Args: { p_codigo: string }; Returns: string }
+      _estornos_total: {
+        Args: { p_from: string; p_grupo?: string; p_to: string }
+        Returns: number
+      }
+      _estornos_validar: {
+        Args: {
+          p_forma: string
+          p_motivo: string
+          p_obs: string
+          p_valor: number
+        }
         Returns: Json
       }
       _fin_conta_bloqueio_exclusao: {
@@ -7568,6 +7649,47 @@ export type Database = {
           p_localizacao_id: string
           p_observacao?: string
           p_quantidade: number
+        }
+        Returns: Json
+      }
+      estornos_atualizar: {
+        Args: {
+          p_data: string
+          p_forma: string
+          p_id: string
+          p_motivo_codigo: string
+          p_observacao?: string
+          p_valor: number
+        }
+        Returns: Json
+      }
+      estornos_buscar_lancamento: {
+        Args: { p_id?: string; p_termo?: string }
+        Returns: Json
+      }
+      estornos_cancelar: {
+        Args: { p_id: string; p_motivo: string }
+        Returns: Json
+      }
+      estornos_historico: { Args: { p_id: string }; Returns: Json }
+      estornos_listar: {
+        Args: {
+          p_from: string
+          p_motivo?: string
+          p_to: string
+          p_vendedor?: string
+        }
+        Returns: Json
+      }
+      estornos_registrar: {
+        Args: {
+          p_data: string
+          p_forma: string
+          p_lancamento_id: string
+          p_motivo_codigo: string
+          p_observacao?: string
+          p_registro_id: string
+          p_valor: number
         }
         Returns: Json
       }

@@ -106,3 +106,12 @@
 - [x] Vale Alimentação R$ 440 e Vale Transporte R$ 312 na folha
 - [x] Prêmio por desempenho por faixa (regra, apuração, desconto autorizado, painel do técnico, folha)
 - [x] Ewerton no Grupo 2 da escala 5x2 42h
+
+## Aba Estornos (plano aprovado em 15/12/2026)
+- [x] Banco: tabela, permissões, regras de estorno e fechamento do Caixa
+- [x] Página Estornos (lançar, listar, editar, cancelar, histórico)
+- [x] Caixa Diário: ação "Estornar" no novo fluxo e bloco "Estornos do dia"
+- [x] Indicadores líquidos de estornos (metas, relatórios, DRE, resumo executivo, Modo TV)
+- [x] Testes em transação desfeita e conferência das telas
+- [ ] Relatório de Produção segue com defeito antigo de agrupamento (não faz parte dos estornos) — aguardando decisão do responsável
+- [ ] Fluxo de Caixa do Financeiro e integração HML ainda não consideram estornos — aguardando decisão do responsável

@@ -60,6 +60,8 @@ export interface CaixaFisicoResumo {
   entradas_dinheiro: number;
   suprimentos: number;
   sangrias: number;
+  estornos_total?: number;
+  estornos_dinheiro?: number;
   saldo_esperado: number;
 }
 

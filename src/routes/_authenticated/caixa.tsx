@@ -6,10 +6,10 @@ import { Lock, LockOpen, Plus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAccess } from "@/hooks/use-auth";
 import { LancamentoForm } from "@/components/caixa/lancamento-form";
-import {
-  CancelarLancamentoDialog,
-  EstornarLancamentoDialog,
-} from "@/components/caixa/lancamento-actions";
+import { CancelarLancamentoDialog } from "@/components/caixa/lancamento-actions";
+import { EstornoFormDialog } from "@/components/estornos/estorno-form";
+import { EstornosDoCaixa } from "@/components/estornos/estornos-caixa";
+import { listarEstornos } from "@/lib/estornos";
 import { FecharCaixaDialog, ReabrirCaixaDialog } from "@/components/caixa/fechamento";
 import { LancamentosView, type LancamentoComEntrega } from "@/components/caixa/lancamentos-view";
 import { CaixaFisicoSection, useCaixaFisico } from "@/components/caixa/caixa-fisico";
@@ -72,6 +72,7 @@ function CaixaPage() {
 
   const refresh = () => {
     void queryClient.invalidateQueries({ queryKey: ["caixa"] });
+    void queryClient.invalidateQueries({ queryKey: ["estornos"] });
     void queryClient.invalidateQueries({ queryKey: ["dashboard-indicadores"] });
     for (const key of ["financeiro", "receitas-linhas", "projecao-mes", "projecao-semana", "projecao-metas-linhas", "dashboard-meta-principal", "metas", "modo-tv"]) void queryClient.invalidateQueries({ queryKey: [key] });
   };
@@ -80,7 +81,8 @@ function CaixaPage() {
   const podeCriar = can("caixa", "criar");
   const podeEditar = can("caixa", "editar");
   const podeCancelar = can("caixa", "cancelar");
-  const podeEstornar = can("caixa", "estornar");
+  const podeEstornar = can("caixa", "estornar") || can("estornos", "criar");
+  const podeVerEstornos = can("estornos", "visualizar");
   const podeFechar = can("caixa", "fechar");
   const podeReabrir = can("caixa", "reabrir");
   const podeAdministrar = can("caixa", "administrar");
@@ -103,6 +105,12 @@ function CaixaPage() {
       if (error) throw error;
       return data as unknown as LancamentoComEntrega[];
     },
+  });
+
+  const estornosQuery = useQuery({
+    queryKey: ["estornos", "caixa", periodo.inicio, periodo.fim],
+    enabled: podeVer && podeVerEstornos,
+    queryFn: () => listarEstornos({ from: periodo.inicio, to: periodo.fim }),
   });
 
   const conferenciasQuery = useQuery({
@@ -268,7 +276,14 @@ function CaixaPage() {
       <ResumoDesempenho dataRef={date} podeVerFinanceiro={podeVerFinanceiro} />
 
       {/* Receita por categoria do período filtrado: Serviços + Acessórios + TVs = Total */}
-      <ReceitaCategorias lancamentos={receitas} />
+      <ReceitaCategorias lancamentos={receitas} estornos={estornosQuery.data?.totais} />
+      {podeVerEstornos && (
+        <EstornosDoCaixa
+          lista={estornosQuery.data}
+          faturamento={round2(receitas.filter((l) => l.status === "ativo").reduce((a, l) => a + l.valor_final, 0))}
+          umDia={periodo.inicio === periodo.fim}
+        />
+      )}
       {podeAdministrar && <RevisaoClassificacao />}
 
       {/* Banner de fechamento */}
@@ -387,10 +402,10 @@ function CaixaPage() {
         onOpenChange={(v) => !v && setCancelTarget(null)}
         onDone={refresh}
       />
-      <EstornarLancamentoDialog
-        lancamento={estornoTarget}
+      <EstornoFormDialog
+        open={!!estornoTarget}
         onOpenChange={(v) => !v && setEstornoTarget(null)}
-        onDone={refresh}
+        lancamentoId={estornoTarget?.id ?? null}
       />
       <FecharCaixaDialog
         open={fecharOpen}
