@@ -4258,6 +4258,7 @@ export type Database = {
           estorno_de_id: string | null
           forma_pagamento_id: string | null
           id: string
+          lancamento_id: string | null
           motivo_estorno: string | null
           observacao: string | null
           valor: number
@@ -4274,6 +4275,7 @@ export type Database = {
           estorno_de_id?: string | null
           forma_pagamento_id?: string | null
           id?: string
+          lancamento_id?: string | null
           motivo_estorno?: string | null
           observacao?: string | null
           valor: number
@@ -4289,6 +4291,7 @@ export type Database = {
           estorno_de_id?: string | null
           forma_pagamento_id?: string | null
           id?: string
+          lancamento_id?: string | null
           motivo_estorno?: string | null
           observacao?: string | null
           valor?: number
@@ -4341,6 +4344,13 @@ export type Database = {
             columns: ["forma_pagamento_id"]
             isOneToOne: false
             referencedRelation: "formas_pagamento"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "folha_pagamentos_lancamento_id_fkey"
+            columns: ["lancamento_id"]
+            isOneToOne: false
+            referencedRelation: "folha_lancamentos"
             referencedColumns: ["id"]
           },
         ]
@@ -6558,6 +6568,10 @@ export type Database = {
         Args: { p_from: string; p_origem: string; p_to: string }
         Returns: number
       }
+      _folha_grupo_comissao: {
+        Args: { p_colaborador_id: string }
+        Returns: string
+      }
       _premio_apurar: { Args: { p_ator: string; p_mes: string }; Returns: Json }
       _premio_contagem: {
         Args: { p_mes: string; p_tecnico: string }
@@ -7738,6 +7752,21 @@ export type Database = {
       folha_aprovar: { Args: { p_competencia_id: string }; Returns: Json }
       folha_cancelar_lancamento: {
         Args: { p_id: string; p_motivo: string }
+        Returns: Json
+      }
+      folha_comissao_paga_registrar: {
+        Args: {
+          p_colaborador_id: string
+          p_competencia: string
+          p_comprovante_path: string
+          p_conta_bancaria_id: string
+          p_data_pagamento: string
+          p_descricao: string
+          p_forma_pagamento_id: string
+          p_observacao: string
+          p_registro_id: string
+          p_valor: number
+        }
         Returns: Json
       }
       folha_competencia_total: {

@@ -60,7 +60,9 @@ export function AbrirCompetenciaDialog({ open, onClose }: { open: boolean; onClo
         p_observacao: observacao || null,
       });
       toast.success(
-        `Competência ${competenciaLabel(comp)} aberta com ${Number(r["colaboradores"] ?? 0)} colaborador(es) e lançamentos automáticos gerados.`,
+        r["existente"] === true
+          ? `Competência ${competenciaLabel(comp)} complementada; comissões já pagas foram preservadas.`
+          : `Competência ${competenciaLabel(comp)} aberta com ${Number(r["colaboradores"] ?? 0)} colaborador(es) e lançamentos automáticos gerados.`,
       );
       invalidateFolha(queryClient);
       onClose();

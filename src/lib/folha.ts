@@ -122,6 +122,7 @@ export interface FolhaPagamento {
   id: string;
   competencia_id: string;
   colaborador_id: string;
+  lancamento_id: string | null;
   data_pagamento: string;
   valor: number;
   forma_pagamento_id: string | null;
@@ -134,6 +135,7 @@ export interface FolhaPagamento {
   forma?: { nome: string } | null;
   conta?: { nome: string } | null;
   colaborador?: { nome: string } | null;
+  lancamento?: { descricao: string | null; origem: string } | null;
 }
 
 export interface FolhaResumoColaborador {

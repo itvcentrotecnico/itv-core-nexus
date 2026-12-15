@@ -337,6 +337,13 @@
       "when": 1797354310993,
       "tag": "0047_caixa_fechamento_numeros_reais",
       "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1797361891330,
+      "tag": "0048_financeiro_comissoes_pagas_equipe",
+      "breakpoints": true
     }
   ]
 }

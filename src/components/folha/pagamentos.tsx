@@ -336,7 +336,7 @@ export function PagamentosList({
     queryFn: async () => {
       const { data, error } = await supabase
         .from("folha_pagamentos")
-        .select("*, forma:formas_pagamento(nome), colaborador:colaboradores(nome), conta:contas_bancarias(nome)")
+        .select("*, forma:formas_pagamento(nome), colaborador:colaboradores(nome), conta:contas_bancarias(nome), lancamento:folha_lancamentos(descricao, origem)")
         .eq("competencia_id", competenciaId)
         .order("created_at", { ascending: false });
       if (error) throw error;
@@ -381,6 +381,11 @@ export function PagamentosList({
               <div className="min-w-0 flex-1">
                 <p className="font-medium text-foreground">
                   {p.colaborador?.nome ?? "—"}
+                  {p.lancamento?.origem === "comissao_paga_manual" && (
+                    <span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
+                      Comissão paga
+                    </span>
+                  )}
                   {ehEstorno && (
                     <span className="ml-2 rounded-full bg-destructive/10 px-2 py-0.5 text-[10px] font-semibold text-destructive">
                       Estorno
@@ -394,6 +399,7 @@ export function PagamentosList({
                 </p>
                 <p className="text-xs text-muted-foreground">
                   {formatDateOnlyISO(p.data_pagamento)} · {p.forma?.nome ?? "Sem forma"} · {p.conta?.nome ?? "Conta não informada"}
+                  {p.lancamento?.descricao ? ` · ${p.lancamento.descricao}` : ""}
                   {p.observacao ? ` · ${p.observacao}` : ""}
                   {p.motivo_estorno ? ` · Motivo estorno: ${p.motivo_estorno}` : ""}
                 </p>

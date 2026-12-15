@@ -1,5 +1,9 @@
 # Roadmap
 
+## Comissões pagas pela equipe
+- [x] Criar lançamento rápido do Financeiro para Gerência, Técnicos, Motoristas e Vendedores, integrado à mesma folha e ao fluxo de caixa
+- [x] Testar grupos, pagamento, duplicidade, competência posterior e relatórios; 20 testes e validações temporárias de banco passaram, telas conferidas no computador e no celular sem salvar dados reais
+
 ## Autorização para correções — Financeiro e Caixa
 - [x] Ampliar ADM Financeiro com exclusão financeira, reabertura e estorno do Caixa; registrar auditoria sem alterar lançamentos
 - [x] Testar permissões do ADM Financeiro, motivos obrigatórios, reabertura, desfazer conferência, estorno e cancelamento em transações desfeitas; 16 testes passaram e avisos/formulário verificados no navegador

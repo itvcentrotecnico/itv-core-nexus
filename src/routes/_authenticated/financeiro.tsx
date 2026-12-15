@@ -4,6 +4,7 @@ import {
   ArrowUpCircle,
   BarChart3,
   CheckCircle2,
+  HandCoins,
   Home,
   Plus,
   Repeat2,
@@ -40,6 +41,7 @@ import { ContaReceberForm } from "@/components/financeiro/forms";
 import { ContaFixaForm, FixasTab } from "@/components/financeiro/fixas-tab";
 import { VariaveisTab } from "@/components/financeiro/variaveis-tab";
 import { AdiantamentoFinanceiroDialog, CustoPessoalTab } from "@/components/folha/gerencial";
+import { ComissaoPagaFinanceiroDialog } from "@/components/folha/comissao-paga-dialog";
 
 export const Route = createFileRoute("/_authenticated/financeiro")({
   head: () => ({
@@ -81,6 +83,7 @@ function FinanceiroPage() {
   const [novaContaReceberOpen, setNovaContaReceberOpen] = useState(false);
   const [novaContaFixaOpen, setNovaContaFixaOpen] = useState(false);
   const [adiantamentoOpen, setAdiantamentoOpen] = useState(false);
+  const [comissaoPagaOpen, setComissaoPagaOpen] = useState(false);
   const [conferenciaAtalho, setConferenciaAtalho] = useState<ConferenciaAtalho>({ contaId: null, status: "pendente", periodo: "padrao" });
   const [fixasFiltro, setFixasFiltro] = useState<FiltroPagar>("todas");
   const [variaveisFiltro, setVariaveisFiltro] = useState<FiltroPagar>("todas");
@@ -98,11 +101,12 @@ function FinanceiroPage() {
     if (natureza === "fixa") { setFixasFiltro(filtro); setSection("fixas"); }
     else { setVariaveisFiltro(filtro); setSection("variaveis"); }
   };
-  const abrirLancamento = (tipo: "despesa" | "receber" | "fixa" | "adiantamento") => {
+  const abrirLancamento = (tipo: "despesa" | "receber" | "fixa" | "adiantamento" | "comissao") => {
     if (tipo === "despesa") setDespesaRapidaOpen(true);
     if (tipo === "receber") setNovaContaReceberOpen(true);
     if (tipo === "fixa") setNovaContaFixaOpen(true);
     if (tipo === "adiantamento") setAdiantamentoOpen(true);
+    if (tipo === "comissao") setComissaoPagaOpen(true);
   };
 
   return (
@@ -163,6 +167,7 @@ function FinanceiroPage() {
 
       {can("financeiro", "criar") && <LaunchMenu onSelect={abrirLancamento} floating className="sm:hidden" />}
       {adiantamentoOpen && <AdiantamentoFinanceiroDialog onClose={() => setAdiantamentoOpen(false)} />}
+      {comissaoPagaOpen && <ComissaoPagaFinanceiroDialog onClose={() => setComissaoPagaOpen(false)} />}
       <DespesaRapidaDialog open={despesaRapidaOpen} onClose={() => setDespesaRapidaOpen(false)} />
       <ContaReceberForm open={novaContaReceberOpen} onClose={() => setNovaContaReceberOpen(false)} editing={null} />
       <ContaFixaForm open={novaContaFixaOpen} onClose={() => setNovaContaFixaOpen(false)} editing={null} />
@@ -174,7 +179,7 @@ function SubTabs<T extends string>({ value, onChange, items, label }: { value: T
   return <div className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-lg bg-secondary p-1" role="tablist" aria-label={label}>{items.map((item) => <button key={item.key} type="button" role="tab" aria-selected={value === item.key} onClick={() => onChange(item.key)} className={cn("min-h-10 shrink-0 rounded-md px-3 text-xs font-semibold sm:px-4 sm:text-sm", value === item.key ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}>{item.label}</button>)}</div>;
 }
 
-function LaunchMenu({ onSelect, floating = false, className }: { onSelect: (tipo: "despesa" | "receber" | "fixa" | "adiantamento") => void; floating?: boolean; className?: string }) {
+function LaunchMenu({ onSelect, floating = false, className }: { onSelect: (tipo: "despesa" | "receber" | "fixa" | "adiantamento" | "comissao") => void; floating?: boolean; className?: string }) {
   const { can } = useAccess();
   return (
     <DropdownMenu>
@@ -183,6 +188,7 @@ function LaunchMenu({ onSelect, floating = false, className }: { onSelect: (tipo
         <DropdownMenuItem className="min-h-12" onSelect={() => onSelect("despesa")}><Zap className="size-4 text-primary" /> Despesa variável</DropdownMenuItem>
         <DropdownMenuItem className="min-h-12" onSelect={() => onSelect("fixa")}><Repeat2 className="size-4 text-primary" /> Despesa fixa (novo modelo)</DropdownMenuItem>
         <DropdownMenuItem className="min-h-12" onSelect={() => onSelect("receber")}><ArrowUpCircle className="size-4 text-primary" /> Conta a receber</DropdownMenuItem>
+        {can("folha", "criar") && can("folha", "pagar") && <DropdownMenuItem className="min-h-12" onSelect={() => onSelect("comissao")}><HandCoins className="size-4 text-primary" /> Comissão paga</DropdownMenuItem>}
         {can("folha", "criar") && <DropdownMenuItem className="min-h-12" onSelect={() => onSelect("adiantamento")}><WalletCards className="size-4 text-primary" /> Adiantamento a colaborador</DropdownMenuItem>}
       </DropdownMenuContent>
     </DropdownMenu>
