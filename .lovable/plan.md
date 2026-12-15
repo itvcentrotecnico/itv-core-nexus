@@ -10,10 +10,9 @@ Estes itens precisam da sua confirmação. Em cada um indico o que pretendo faze
 1. **Já existe uma tela usando estorno.** No Caixa Diário, o menu de cada lançamento tem a ação "Estornar", que hoje estorna sempre o valor total e muda o lançamento para "Estornado". Com isso ele some do faturamento **na data da venda**, e não na data do estorno. A tabela está vazia e os 639 lançamentos estão ativos, então nada precisa ser convertido.
    Proposta: a ação "Estornar" do Caixa passa a abrir o novo formulário. O lançamento original continua ativo e o abatimento acontece na data do estorno. A situação "Estornado" deixa de ser usada.
 
-2. **Financeiro: hoje pode estornar, e você pediu que apenas visualize.** Em etapa anterior o perfil Financeiro (Raquel) recebeu "autorização máxima" para corrigir, cancelar e estornar lançamentos do Caixa.
-   Proposta: seguir o pedido novo. Na aba Estornos o Financeiro só visualiza. Ele mantém editar e cancelar lançamentos e reabrir o Caixa; a permissão antiga de estornar deixa de ter efeito.
+2. **Financeiro: mantém o poder de estorno (ajuste aprovado por você).** O perfil Financeiro (Raquel) já tinha "autorização máxima" para corrigir, cancelar e estornar lançamentos do Caixa. Ele passa a ver, lançar, editar e cancelar estornos, igual ao adm_operacional e ao Administrador, e mantém a permissão atual de estornar no Caixa, além de editar e cancelar lançamentos e reabrir o Caixa.
 
-3. **Vendedor e Operacional hoje não podem estornar.** Hoje só Administrador e Financeiro têm essa permissão. O plano concede lançar e editar a vendedor e adm_operacional, como você pediu.
+3. **Vendedor e Operacional hoje não podem estornar.** Hoje só Administrador e Financeiro têm essa permissão. O plano concede o estorno também a vendedor e adm_operacional. Técnico e motorista não têm acesso.
 
 4. **"Reabertura pela gerência".** Hoje quem reabre o Caixa é o Administrador e o Financeiro. O adm_operacional não tem essa permissão.
    Proposta: não mexer em quem reabre o Caixa. Estorno em dia fechado exige que o dia seja reaberto antes, por quem já pode reabrir.
@@ -74,16 +73,17 @@ Novo módulo "Estornos" no sistema de permissões existente:
 | Administrador | sim | sim | sim | sim |
 | adm_operacional | sim | sim | sim | sim |
 | Vendedor | sim | sim | só os dele, com o dia aberto | só os dele, com o dia aberto |
-| adm_financeiro | sim | não | não | não |
+| adm_financeiro | sim | sim | sim | sim |
+| Técnico e motorista | não | não | não | não |
 
-As regras valem no banco, não apenas nos botões.
+Gestão (Administrador, adm_operacional e adm_financeiro) edita motivo e observação a qualquer momento; as demais alterações em dia fechado seguem o ponto 5. As regras valem no banco, não apenas nos botões.
 
 ## Detalhes técnicos
 
 **Migration única (aditiva, sem alterar dados existentes)**
 - `caixa_estornos`: novas colunas `data_estorno date` (padrão: hoje em America/Manaus), `motivo_codigo text` (CHECK com os 6 motivos), `status text` (`ativo`/`cancelado`), `cancelado_em`, `cancelado_por`, `motivo_cancelamento`, `updated_at`, `updated_by`. CHECK em `forma_estorno` (`pix`, `dinheiro`, `cartao`, `credito_loja`). `motivo` segue como texto de exibição. Índices por `data_estorno` e `lancamento_id`.
 - `caixa_fechamentos`: novas colunas `estornos_total` e `estornos_dinheiro`, NUMERIC(12,2), padrão 0.
-- `modules`: linha `estornos`. `role_permissions`: `visualizar`/`criar`/`editar`/`cancelar` para adm_operacional; `visualizar`/`criar`/`editar_propria` para vendedor; `visualizar` para adm_financeiro. Remoção de `caixa/estornar` de adm_financeiro, com auditoria.
+- `modules`: linha `estornos`. `role_permissions`: `visualizar`/`criar`/`editar`/`cancelar` para adm_operacional e adm_financeiro; `visualizar`/`criar`/`editar_propria` para vendedor; nada para tecnico e motorista. `caixa/estornar` de adm_financeiro é mantida. Concessões registradas na auditoria.
 - RLS de `caixa_estornos`: SELECT por `estornos/visualizar`; a política de INSERT direto é removida e não há UPDATE nem DELETE. Toda escrita passa por RPC.
 
 **RPCs novas (SECURITY DEFINER, search_path fixo, checagem explícita de permissão)**
