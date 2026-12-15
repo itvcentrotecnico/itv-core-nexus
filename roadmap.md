@@ -1,5 +1,9 @@
 # Roadmap
 
+## Compra de peças do dia (aba Estornos)
+- [x] Seção "Compra de peças" na aba Estornos com OS e tipo de peça obrigatórios, gerando custo de peça da OS; vendas, gerência e financeiro lançam (confirmado pelo usuário)
+- [x] Regras testadas no banco em transação desfeita, 6 testes de cálculo/validação e tela conferida no computador e no celular sem salvar
+
 ## Comissões pagas pela equipe
 - [x] Criar lançamento rápido do Financeiro para Gerência, Técnicos, Motoristas e Vendedores, integrado à mesma folha e ao fluxo de caixa
 - [x] Testar grupos, pagamento, duplicidade, competência posterior e relatórios; 20 testes e validações temporárias de banco passaram, telas conferidas no computador e no celular sem salvar dados reais

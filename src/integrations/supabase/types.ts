@@ -2761,6 +2761,7 @@ export type Database = {
           observacao: string | null
           os: string
           quantidade: number
+          registro_id: string | null
           status: Database["public"]["Enums"]["custo_os_status"]
           tecnico_id: string | null
           tipo_custo_id: string
@@ -2788,6 +2789,7 @@ export type Database = {
           observacao?: string | null
           os: string
           quantidade?: number
+          registro_id?: string | null
           status?: Database["public"]["Enums"]["custo_os_status"]
           tecnico_id?: string | null
           tipo_custo_id: string
@@ -2814,6 +2816,7 @@ export type Database = {
           observacao?: string | null
           os?: string
           quantidade?: number
+          registro_id?: string | null
           status?: Database["public"]["Enums"]["custo_os_status"]
           tecnico_id?: string | null
           tipo_custo_id?: string
@@ -8174,6 +8177,27 @@ export type Database = {
       operacional_semana: { Args: { p_ref?: string }; Returns: Json }
       operacional_semana_inicio: { Args: { p_ref: string }; Returns: string }
       origens_listar: { Args: Record<PropertyKey, never>; Returns: Json }
+      pecas_compra_cancelar: {
+        Args: { p_id: string; p_motivo: string }
+        Returns: Json
+      }
+      pecas_compra_registrar: {
+        Args: {
+          p_categoria_id: string
+          p_data: string
+          p_descricao?: string
+          p_observacao?: string
+          p_os: string
+          p_quantidade?: number
+          p_registro_id: string
+          p_valor_unitario: number
+        }
+        Returns: Json
+      }
+      pecas_compras_listar: {
+        Args: { p_from: string; p_to: string }
+        Returns: Json
+      }
       premio_desconto_lancar: {
         Args: { p_comissao_id: string; p_motivo: string; p_valor: number }
         Returns: Json

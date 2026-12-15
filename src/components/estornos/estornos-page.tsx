@@ -12,7 +12,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { KpiCard } from "@/components/caixa/kpi-card";
+import { ComprasPecas } from "@/components/estornos/compras-pecas";
 import { EstornoFormDialog } from "@/components/estornos/estorno-form";
+import { useAccess } from "@/hooks/use-auth";
 import { GRUPO_RECEITA_LABEL, inputClass, labelClass } from "@/lib/caixa";
 import { mensagemErro } from "@/lib/erros";
 import { formatCurrencyBRL, formatDateOnlyISO, formatDateTimeITV, todayManausISO } from "@/lib/format";
@@ -151,6 +153,9 @@ function CancelarDialog({ estorno, onOpenChange }: { estorno: Estorno | null; on
 }
 
 export function EstornosPage() {
+  const { can } = useAccess();
+  const podePecas = can("pecas", "criar") || can("pecas", "visualizar") || can("pecas", "visualizar_todos");
+  const [aba, setAba] = useState<"estornos" | "pecas">("estornos");
   const hoje = todayManausISO();
   const [from, setFrom] = useState(`${hoje.slice(0, 8)}01`);
   const [to, setTo] = useState(hoje);
@@ -178,9 +183,11 @@ export function EstornosPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="font-display text-2xl font-bold text-foreground">Estornos</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Devoluções a clientes vinculadas a lançamentos do Caixa. O estorno desconta o faturamento na data em que foi feito.</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {aba === "pecas" ? "Compra de peças do dia, com OS e tipo de peça." : "Devoluções a clientes vinculadas a lançamentos do Caixa. O estorno desconta o faturamento na data em que foi feito."}
+          </p>
         </div>
-        {q.data?.pode_criar && (
+        {aba === "estornos" && q.data?.pode_criar && (
           <button type="button" onClick={abrirNovo} className="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover">
             <Plus className="h-4 w-4" aria-hidden="true" />
             Lançar estorno
@@ -188,6 +195,19 @@ export function EstornosPage() {
         )}
       </div>
 
+      {podePecas && (
+        <div role="tablist" aria-label="Seções" className="inline-flex rounded-lg border border-border bg-card p-1 text-sm">
+          {([["estornos", "Estornos"], ["pecas", "Compra de peças"]] as const).map(([k, label]) => (
+            <button key={k} type="button" role="tab" aria-selected={aba === k} onClick={() => setAba(k)} className={cn("rounded-md px-4 py-1.5 font-medium transition-colors", aba === k ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-secondary")}>
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {aba === "pecas" && podePecas && <ComprasPecas />}
+
+      {aba === "estornos" && (<>
       <section aria-label="Filtros" className="grid gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <label htmlFor="est-f-de" className={labelClass}>De</label>
@@ -307,6 +327,8 @@ export function EstornosPage() {
           </ul>
         </>
       )}
+
+      </>)}
 
       <EstornoFormDialog open={formOpen} onOpenChange={setFormOpen} editando={editando} />
       <CancelarDialog estorno={cancelando} onOpenChange={(o) => !o && setCancelando(null)} />
