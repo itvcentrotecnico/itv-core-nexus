@@ -118,6 +118,13 @@ function FinanceiroPage() {
         </div>
       </header>
 
+      {can("financeiro", "editar") && can("financeiro", "estornar") && can("financeiro", "excluir") && (
+        <p className="rounded-xl border border-primary/30 bg-primary/5 p-3 text-sm text-foreground">
+          <strong>Autorização para corrigir:</strong> o Financeiro pode editar valores incorretos, estornar pagamentos e excluir lançamentos duplicados sem pagamento. Informe o motivo quando solicitado; o histórico das ações fica preservado.
+          {can("caixa", "reabrir") && " Também pode reabrir o Caixa com justificativa para corrigir seus lançamentos. Se necessário, desfaça a conferência antes da correção."}
+        </p>
+      )}
+
       <nav className="flex gap-1 overflow-x-auto rounded-xl border border-border bg-card p-1" role="tablist" aria-label="Seções do Financeiro">
         {SECTIONS.map((item) => {
           const badge = badges[item.key] ?? 0;

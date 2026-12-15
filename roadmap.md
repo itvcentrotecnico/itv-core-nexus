@@ -1,5 +1,9 @@
 # Roadmap
 
+## Autorização para correções — Financeiro e Caixa
+- [x] Ampliar ADM Financeiro com exclusão financeira, reabertura e estorno do Caixa; registrar auditoria sem alterar lançamentos
+- [x] Testar permissões do ADM Financeiro, motivos obrigatórios, reabertura, desfazer conferência, estorno e cancelamento em transações desfeitas; 16 testes passaram e avisos/formulário verificados no navegador
+
 ## Clareza do faturamento
 - [x] Destacar total da empresa, Serviços + Acessórios sem TVs e Venda de Televisores à parte na Visão Geral, Caixa e relatórios
 - [x] Conferir subtotal (12 testes), valores de novembro na Visão Geral e Financeiro, composição no Caixa e Modo TV, computador e celular

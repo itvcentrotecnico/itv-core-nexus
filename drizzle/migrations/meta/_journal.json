@@ -323,6 +323,13 @@
       "when": 1797349334336,
       "tag": "0045_contas_pagar_status_apos_ajuste_valor",
       "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1797352942577,
+      "tag": "0046_caixa_correcoes_auditoria_segura",
+      "breakpoints": true
     }
   ]
 }

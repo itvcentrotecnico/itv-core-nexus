@@ -192,6 +192,11 @@ function CaixaPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
+      {podeReabrir && podeEditar && podeEstornar && (
+        <p className="rounded-xl border border-primary/30 bg-primary/5 p-3 text-sm text-foreground">
+          <strong>Correções autorizadas:</strong> você pode editar valores incorretos, cancelar ou estornar lançamentos duplicados e reabrir o Caixa com justificativa. Reabra o dia antes de ajustar lançamentos fechados e desfaça a conferência quando necessário. As ações ficam registradas no histórico.
+        </p>
+      )}
       {/* Cabeçalho */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
