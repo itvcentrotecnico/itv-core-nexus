@@ -316,6 +316,13 @@
       "when": 1797346752051,
       "tag": "0044_financeiro_comprovantes_pagamentos",
       "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1797349334336,
+      "tag": "0045_contas_pagar_status_apos_ajuste_valor",
+      "breakpoints": true
     }
   ]
 }

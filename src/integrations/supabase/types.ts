@@ -6524,6 +6524,10 @@ export type Database = {
       }
     }
     Functions: {
+      _contas_pagar_recalcular_status: {
+        Args: { p_conta: string }
+        Returns: undefined
+      }
       _dias_operacionais: {
         Args: { p_from: string; p_to: string }
         Returns: number
