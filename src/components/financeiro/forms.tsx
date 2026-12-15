@@ -588,7 +588,7 @@ export function ContaPagarForm({
         <DialogHeader>
           <DialogTitle>{editing ? "Editar Conta a Pagar" : "Nova Conta a Pagar"}</DialogTitle>
           <DialogDescription>
-            Compromisso financeiro futuro da ITV. Suporta parcelamento.
+            {editing ? "Ajuste o valor desta conta para o mês escolhido. O valor previsto e o padrão dos próximos meses são preservados. Se já houver pagamentos, informe a justificativa; o novo valor não pode ser menor que o total já pago." : "Compromisso financeiro futuro da ITV. Suporta parcelamento."}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -653,7 +653,7 @@ export function ContaPagarForm({
           />
           <div>
             <label htmlFor="cp-valor" className={labelClass}>
-              {editing ? "Valor *" : parcelas > 1 ? "Valor Total *" : "Valor *"}
+              {editing ? "Valor real do mês *" : parcelas > 1 ? "Valor Total *" : "Valor *"}
             </label>
             <MoneyInput id="cp-valor" value={valor} onChange={setValor} />
           </div>

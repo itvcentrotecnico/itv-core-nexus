@@ -80,7 +80,7 @@ export function ContasPagarTab({ can, filtroInicial = "todas", natureza, mes }: 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div><h3 className="font-display text-lg font-bold">Contas do mês</h3><p className="text-sm text-muted-foreground">Agrupadas por vencimento, com previsto × real e pagamento direto.</p></div>
+        <div><h3 className="font-display text-lg font-bold">Contas do mês</h3><p className="text-sm text-muted-foreground">Ajuste o valor deste mês antes de pagar, mesmo que seja menor ou maior que o previsto. O valor padrão dos próximos meses não muda.</p></div>
         <ViewToggleConferencia view={view} onChange={mudarView} />
       </div>
 
@@ -123,8 +123,9 @@ export function ContasPagarTab({ can, filtroInicial = "todas", natureza, mes }: 
                           <span className="mt-1 block truncate pl-6 text-xs text-muted-foreground">{conta.fornecedor_nome ?? "Sem fornecedor"}{conta.parcela_total ? ` · Parcela ${conta.parcela_atual}/${conta.parcela_total}` : ""}{conta.vencido && aberta ? ` · ${conta.dias_atraso}d de atraso` : ""}</span>
                         </button>
                       </div>
-                      <div className="flex items-center justify-between gap-2 sm:justify-end">
+                      <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end">
                         <div className="text-right"><p className="font-display text-sm font-bold tabular-nums">{money(conta.valor_original)}</p><p className="text-[11px] text-muted-foreground">previsto {money(conta.valor_previsto ?? conta.valor_original)} · saldo {money(conta.saldo)}</p><div className="mt-1 flex justify-end"><FinanceiroBadge {...STATUS_CONTA_PAGAR[conta.status]} /></div></div>
+                        {conta.status !== "cancelado" && can("financeiro", "editar") && <Button size="sm" variant="outline" className="min-h-11" aria-label={`Ajustar valor do mês: ${conta.descricao}`} onClick={() => { setEditing(conta); setFormOpen(true); }}><Pencil className="size-3.5" /> Ajustar valor do mês</Button>}
                         {aberta && can("financeiro", "pagar") && <Button size="sm" className="min-h-11" onClick={() => setPagarTarget(conta)}><Wallet className="size-4" /> Pagar</Button>}
                       </div>
                     </div>
