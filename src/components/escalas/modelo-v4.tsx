@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CalendarDays } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { gerarSemanasV4, lerPainelV4 } from "@/lib/escalas-v4";
+import { gerarSemanasV4, lerPainelV4, participantesPorGrupo } from "@/lib/escalas-v4";
 import { inputClass } from "@/lib/caixa";
 import { mensagemErro } from "@/lib/erros";
 
@@ -32,6 +32,7 @@ export function ModeloV4({ selecionar }: { selecionar: (inicio: string) => void 
     }
   }
   const bloqueadas = query.data?.semanas.filter((s) => s.bloqueio) ?? [];
+  const grupos = participantesPorGrupo(query.data?.modelo.participantes ?? []);
   return (
     <section className="space-y-3 border-y border-border py-4 print:hidden">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -48,6 +49,23 @@ export function ModeloV4({ selecionar }: { selecionar: (inicio: string) => void 
           <Button onClick={gerar} disabled={busy || !ate}><CalendarDays />{busy ? "Gerando…" : "Gerar e publicar semanas"}</Button>
         </div>
       </div>
+      {query.isSuccess && (
+        <div aria-label="Grupos de folga" role="group">
+          <h3 className="text-sm font-semibold">Grupos de folga</h3>
+          <dl className="mt-2 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
+            {grupos.map((g) => (
+              <div key={g.grupo} className="min-w-0">
+                <dt className="font-medium">Grupo {g.grupo} · {g.label}</dt>
+                <dd className="text-muted-foreground">
+                  {g.participantes.length
+                    ? g.participantes.map((p) => (p.ate ? `${p.nome} (até ${p.ate.split("-").reverse().join("/")})` : p.nome)).join(", ")
+                    : "Ninguém neste grupo"}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      )}
       {query.isError && <p role="alert" className="text-sm text-destructive">Não foi possível consultar o modelo.</p>}
       {bloqueadas.length > 0 && <p role="alert" className="text-sm text-destructive">{bloqueadas.length} semanas geradas, ainda não publicadas. {bloqueadas[0]?.bloqueio}</p>}
       {!!query.data?.semanas.length && <details>

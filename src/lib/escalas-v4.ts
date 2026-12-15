@@ -19,8 +19,30 @@ export interface SemanaModeloV4 {
   manual?: boolean;
   bloqueio?: string | null;
 }
+export const GRUPOS_V4 = {
+  0: "Folga fixa no sábado",
+  1: "Alternância · folga no sábado na semana A e na segunda na semana B",
+  2: "Alternância · folga na segunda na semana A e no sábado na semana B",
+  3: "Folga fixa na segunda",
+} as const;
+export type GrupoV4 = keyof typeof GRUPOS_V4;
+export function grupoV4Label(grupo: number): string {
+  return grupo in GRUPOS_V4 ? GRUPOS_V4[grupo as GrupoV4] : "Grupo não definido";
+}
+export interface ParticipanteV4 {
+  colaborador_id: string;
+  nome: string;
+  grupo: number;
+  ate?: string;
+}
+export function participantesPorGrupo(participantes: ParticipanteV4[]) {
+  return (Object.keys(GRUPOS_V4) as unknown as string[]).map((chave) => {
+    const grupo = Number(chave);
+    return { grupo, label: grupoV4Label(grupo), participantes: participantes.filter((p) => p.grupo === grupo) };
+  });
+}
 export interface PainelV4 {
-  modelo: { ativo: boolean; vigencia: string; justificativa: string };
+  modelo: { ativo: boolean; vigencia: string; justificativa: string; participantes?: ParticipanteV4[] };
   semanas: SemanaModeloV4[];
 }
 export async function lerPainelV4(): Promise<PainelV4> {

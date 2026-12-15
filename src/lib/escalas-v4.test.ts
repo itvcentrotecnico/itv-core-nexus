@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { semanasV4, tipoSemanaV4 } from "./escalas-v4";
+import { grupoV4Label, participantesPorGrupo, semanasV4, tipoSemanaV4 } from "./escalas-v4";
 import { minutosDia, presente, totalSemana, type DiaEscala } from "./escalas-calculo";
 const dia = (entrada: number, saida: number, sabado = false): DiaEscala => ({ folga: false, entrada, saida, intervalo: sabado ? 30 : 60, intervalo_inicio: sabado ? 660 : 720, intervalo_fim: sabado ? 690 : 780 });
 const folga: DiaEscala = { folga: true, entrada: null, saida: null, intervalo: 0 };
@@ -17,4 +17,6 @@ describe("Escala 5x2 42h v4", () => {
  it("recesso sábado credita 360 minutos ao P2", () => { expect(totalSemana(p2.map((d,i) => i === 4 ? {...d,excecao:"Feriado nacional",abono_minutos:540} : i === 5 ? {...d,excecao:"Recesso remunerado",abono_minutos:360} : d))).toBe(2520); });
  it("feriado em folga não adiciona horas", () => expect(minutosDia({...folga,excecao:"Recesso remunerado",abono_minutos:0})).toBe(0));
  it("todos os padrões têm 5 dias, 2 folgas e máximo diário 540", () => { for (const dias of [p1,aditivo,p2]) { expect(dias.filter(d=>d.folga)).toHaveLength(2); expect(Math.max(...dias.map(minutosDia))).toBe(540); expect(dias[6]?.folga).toBe(true); } });
+ it("grupo 3 é folga fixa na segunda e grupo 0 folga fixa no sábado", () => { expect(grupoV4Label(3)).toBe("Folga fixa na segunda"); expect(grupoV4Label(0)).toBe("Folga fixa no sábado"); });
+ it("legenda agrupa participantes nos quatro grupos", () => { const g = participantesPorGrupo([{ colaborador_id: "a", nome: "Adriano", grupo: 3 }, { colaborador_id: "t", nome: "Teylor", grupo: 1 }]); expect(g).toHaveLength(4); expect(g[3]?.participantes.map(p => p.nome)).toEqual(["Adriano"]); expect(g[0]?.participantes).toEqual([]); });
 });
