@@ -30,7 +30,8 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
     can(moduleKey, "visualizar") ||
     can(moduleKey, "visualizar_propria") ||
     can(moduleKey, "visualizar_todos") ||
-    can(moduleKey, "administrar");
+    can(moduleKey, "administrar") ||
+    (moduleKey === "pecas" && can("pecas", "criar"));
   const boletos = useBoletosCompensacao(podeVer("caixa"));
   const pedidosBoletos = boletos.data?.totais?.para_pedir ?? 0;
 
@@ -246,7 +247,8 @@ export function AppShell() {
     isAdmin ||
     can(moduloAtual, "visualizar") ||
     can(moduloAtual, "visualizar_propria") ||
-    can(moduloAtual, "administrar");
+    can(moduloAtual, "administrar") ||
+    (moduloAtual === "pecas" && (can("pecas", "criar") || can("pecas", "visualizar_todos")));
 
   return (
     <div className="min-h-screen bg-background">

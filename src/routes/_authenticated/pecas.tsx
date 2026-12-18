@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { getRouteApi, createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -18,6 +18,7 @@ import {
 
 import { supabase } from "@/integrations/supabase/client";
 import { useAccess } from "@/hooks/use-auth";
+import { ComprasPecas } from "@/components/custos/compras-pecas";
 import { CustoForm } from "@/components/custos/custo-form";
 import {
   CancelarCustoDialog,
@@ -30,6 +31,8 @@ import { cn } from "@/lib/utils";
 import { formatCurrencyBRL, formatDateOnlyISO, todayManausISO } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/pecas")({
+  validateSearch: (search: Record<string, unknown>): { secao?: string } =>
+    typeof search["secao"] === "string" ? { secao: search["secao"] } : {},
   head: () => ({
     meta: [
       { property: "og:type", content: "website" },
@@ -38,12 +41,12 @@ export const Route = createFileRoute("/_authenticated/pecas")({
       { title: "Peças e Custos — GESTÃO ITV Centro Técnico" },
       {
         name: "description",
-        content: "Custos diretos das Ordens de Serviço e margem parcial da operação.",
+        content: "Compra diária de peças, custos das Ordens de Serviço e margem parcial da operação.",
       },
       { property: "og:title", content: "Peças e Custos — GESTÃO ITV Centro Técnico" },
       {
         property: "og:description",
-        content: "Custos diretos das Ordens de Serviço e margem parcial da operação.",
+        content: "Compra diária de peças, custos das Ordens de Serviço e margem parcial da operação.",
       },
     ],
   }),
@@ -57,6 +60,30 @@ function firstDayOfMonthISO(): string {
 }
 
 function PecasPage() {
+  const { can, isLoading } = useAccess();
+  const route = getRouteApi("/_authenticated/pecas");
+  const { secao } = route.useSearch();
+  const navigate = route.useNavigate();
+  const podeCompras = can("pecas", "criar") || can("pecas", "visualizar") || can("pecas", "visualizar_todos");
+  const podeCustos = can("pecas", "visualizar") || can("pecas", "visualizar_todos");
+  const comprasAtivas = podeCompras && (secao !== "custos" || !podeCustos);
+  if (isLoading) return <div className="mx-auto h-32 max-w-7xl animate-pulse rounded-xl bg-muted" />;
+  return (
+    <div className="mx-auto max-w-7xl space-y-6">
+      <div>
+        <h1 className="font-display text-2xl font-bold text-foreground">Peças e Custos</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Compra de peças e custos diretos das Ordens de Serviço</p>
+      </div>
+      <div role="tablist" aria-label="Seções de Peças e Custos" className="flex flex-wrap gap-1 rounded-lg border border-border bg-card p-1">
+        {podeCompras && <button type="button" role="tab" aria-selected={comprasAtivas} onClick={() => void navigate({ search: { secao: "compras" } })} className={cn("flex-1 rounded-md px-4 py-2 text-sm font-medium", comprasAtivas ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-secondary")}>Compra de peças</button>}
+        {podeCustos && <button type="button" role="tab" aria-selected={!comprasAtivas} onClick={() => void navigate({ search: { secao: "custos" } })} className={cn("flex-1 rounded-md px-4 py-2 text-sm font-medium", !comprasAtivas ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-secondary")}>Custos por OS</button>}
+      </div>
+      {comprasAtivas ? <ComprasPecas /> : podeCustos ? <CustosPage /> : <p className="text-sm text-muted-foreground">Você não tem permissão para acessar Peças e Custos.</p>}
+    </div>
+  );
+}
+
+function CustosPage() {
   const { can } = useAccess();
   const podeCriar = can("pecas", "criar");
   const podeEditar = can("pecas", "editar");
@@ -239,7 +266,7 @@ function PecasPage() {
     <div className="mx-auto max-w-7xl space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="font-display text-2xl font-bold text-foreground">Peças e Custos</h1>
+          <h2 className="font-display text-xl font-bold text-foreground">Custos por OS</h2>
           <p className="mt-1 text-sm text-muted-foreground">Custos diretos das Ordens de Serviço</p>
         </div>
         {podeCriar && (
