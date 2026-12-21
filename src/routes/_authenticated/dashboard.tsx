@@ -1,3 +1,4 @@
+import { AlertaBackupAutomatico } from "@/components/admin/backup-automatico";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -396,6 +397,7 @@ function DashboardEmpresa() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
+      <AlertaBackupAutomatico />
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="font-display text-2xl font-bold text-foreground">Visão Geral</h1>

@@ -45,36 +45,94 @@ export type Database = {
         }
         Relationships: []
       }
+      backup_drive_pastas: {
+        Row: {
+          caminho: string
+          created_at: string
+          drive_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          caminho: string
+          created_at?: string
+          drive_id: string
+        }
+        Update: {
+          caminho?: string
+          created_at?: string
+          drive_id?: string
+        }
+        Relationships: []
+      }
       backup_registros: {
         Row: {
+          arquivos: number | null
+          automatico: boolean
+          concluido_em: string | null
           created_at: string
           data_backup: string
+          disparo: string | null
+          drive_arquivo_id: string | null
+          drive_pasta_url: string | null
+          drive_removido_em: string | null
+          erro: string | null
+          escopo: string | null
           id: string
+          iniciado_em: string | null
+          linhas: number | null
           local_armazenamento: string
           observacao: string | null
-          responsavel_id: string
+          responsavel_id: string | null
           status: string
+          tabelas: number | null
+          tamanho_bytes: number | null
           tipo: string
         }
         ComputedFields: never
         Insert: {
+          arquivos?: number | null
+          automatico?: boolean
+          concluido_em?: string | null
           created_at?: string
           data_backup: string
+          disparo?: string | null
+          drive_arquivo_id?: string | null
+          drive_pasta_url?: string | null
+          drive_removido_em?: string | null
+          erro?: string | null
+          escopo?: string | null
           id?: string
+          iniciado_em?: string | null
+          linhas?: number | null
           local_armazenamento: string
           observacao?: string | null
-          responsavel_id: string
+          responsavel_id?: string | null
           status?: string
+          tabelas?: number | null
+          tamanho_bytes?: number | null
           tipo: string
         }
         Update: {
+          arquivos?: number | null
+          automatico?: boolean
+          concluido_em?: string | null
           created_at?: string
           data_backup?: string
+          disparo?: string | null
+          drive_arquivo_id?: string | null
+          drive_pasta_url?: string | null
+          drive_removido_em?: string | null
+          erro?: string | null
+          escopo?: string | null
           id?: string
+          iniciado_em?: string | null
+          linhas?: number | null
           local_armazenamento?: string
           observacao?: string | null
-          responsavel_id?: string
+          responsavel_id?: string | null
           status?: string
+          tabelas?: number | null
+          tamanho_bytes?: number | null
           tipo?: string
         }
         Relationships: [
@@ -86,6 +144,43 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      backup_storage_arquivos: {
+        Row: {
+          bucket: string
+          caminho: string
+          copiado_em: string | null
+          drive_arquivo_id: string | null
+          erro: string | null
+          tamanho: number | null
+          tentativas: number
+          updated_at: string
+          versao: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          bucket: string
+          caminho: string
+          copiado_em?: string | null
+          drive_arquivo_id?: string | null
+          erro?: string | null
+          tamanho?: number | null
+          tentativas?: number
+          updated_at?: string
+          versao?: string | null
+        }
+        Update: {
+          bucket?: string
+          caminho?: string
+          copiado_em?: string | null
+          drive_arquivo_id?: string | null
+          erro?: string | null
+          tamanho?: number | null
+          tentativas?: number
+          updated_at?: string
+          versao?: string | null
+        }
+        Relationships: []
       }
       caixa_estornos: {
         Row: {
@@ -6584,6 +6679,7 @@ export type Database = {
       }
     }
     Functions: {
+      _backup_csv_campo: { Args: { v: string }; Returns: string }
       _caixa_fechamento_recalcular: {
         Args: { p_data: string }
         Returns: undefined
@@ -6794,6 +6890,11 @@ export type Database = {
         Returns: Json
       }
       admin_usuarios_listar: { Args: Record<PropertyKey, never>; Returns: Json }
+      backup_automatico_status: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      backup_execucao_registrar: { Args: { p: Json }; Returns: string }
       backup_registrar: {
         Args: {
           p_data: string
@@ -6804,6 +6905,12 @@ export type Database = {
         }
         Returns: Json
       }
+      backup_storage_pendentes: { Args: { p_limite?: number }; Returns: Json }
+      backup_tabelas_exportar: {
+        Args: { p_limite?: number; p_offset?: number; p_tabelas: string[] }
+        Returns: Json
+      }
+      backup_tabelas_listar: { Args: Record<PropertyKey, never>; Returns: Json }
       boleto_compensacao_painel: {
         Args: Record<PropertyKey, never>
         Returns: Json

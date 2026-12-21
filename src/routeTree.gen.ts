@@ -53,6 +53,7 @@ import { Route as AuthenticatedGerenciaOperacionalTecnicosRouteImport } from './
 import { Route as AuthenticatedGerenciaOperacionalTerceirizadosRouteImport } from './routes/_authenticated/gerencia-operacional.terceirizados'
 import { Route as AuthenticatedGerenciaOperacionalValidacaoTecnicaRouteImport } from './routes/_authenticated/gerencia-operacional.validacao-tecnica'
 import { Route as ApiPublicIntegracaoFinanceiroRouteImport } from './routes/api/public/integracao-financeiro'
+import { Route as ApiPublicJobsBackupRouteImport } from './routes/api/public/jobs/backup'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -297,6 +298,11 @@ const ApiPublicIntegracaoFinanceiroRoute =
     path: '/api/public/integracao-financeiro',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicJobsBackupRoute = ApiPublicJobsBackupRouteImport.update({
+  id: '/api/public/jobs/backup',
+  path: '/api/public/jobs/backup',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -342,6 +348,7 @@ export interface FileRoutesByFullPath {
   '/api/public/integracao-financeiro': typeof ApiPublicIntegracaoFinanceiroRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/gerencia-operacional/': typeof AuthenticatedGerenciaOperacionalIndexRoute
+  '/api/public/jobs/backup': typeof ApiPublicJobsBackupRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -386,6 +393,7 @@ export interface FileRoutesByTo {
   '/api/public/integracao-financeiro': typeof ApiPublicIntegracaoFinanceiroRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/gerencia-operacional': typeof AuthenticatedGerenciaOperacionalIndexRoute
+  '/api/public/jobs/backup': typeof ApiPublicJobsBackupRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -433,6 +441,7 @@ export interface FileRoutesById {
   '/api/public/integracao-financeiro': typeof ApiPublicIntegracaoFinanceiroRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/gerencia-operacional/': typeof AuthenticatedGerenciaOperacionalIndexRoute
+  '/api/public/jobs/backup': typeof ApiPublicJobsBackupRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -480,6 +489,7 @@ export interface FileRouteTypes {
     | '/api/public/integracao-financeiro'
     | '/admin/'
     | '/gerencia-operacional/'
+    | '/api/public/jobs/backup'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -524,6 +534,7 @@ export interface FileRouteTypes {
     | '/api/public/integracao-financeiro'
     | '/admin'
     | '/gerencia-operacional'
+    | '/api/public/jobs/backup'
   id:
     | '__root__'
     | '/'
@@ -570,6 +581,7 @@ export interface FileRouteTypes {
     | '/api/public/integracao-financeiro'
     | '/_authenticated/admin/'
     | '/_authenticated/gerencia-operacional/'
+    | '/api/public/jobs/backup'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -580,6 +592,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   CadastroColetaTokenRoute: typeof CadastroColetaTokenRoute
   ApiPublicIntegracaoFinanceiroRoute: typeof ApiPublicIntegracaoFinanceiroRoute
+  ApiPublicJobsBackupRoute: typeof ApiPublicJobsBackupRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -892,6 +905,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicIntegracaoFinanceiroRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/jobs/backup': {
+      id: '/api/public/jobs/backup'
+      path: '/api/public/jobs/backup'
+      fullPath: '/api/public/jobs/backup'
+      preLoaderRoute: typeof ApiPublicJobsBackupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -1014,6 +1034,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   CadastroColetaTokenRoute: CadastroColetaTokenRoute,
   ApiPublicIntegracaoFinanceiroRoute: ApiPublicIntegracaoFinanceiroRoute,
+  ApiPublicJobsBackupRoute: ApiPublicJobsBackupRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

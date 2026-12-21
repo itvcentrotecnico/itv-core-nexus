@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import {
   STATUS_BACKUP,
   TIPOS_BACKUP,
+  TIPO_BACKUP_AUTOMATICO,
   type BackupRegistro,
   type BackupStatus,
 } from "@/lib/governanca";
@@ -16,6 +17,7 @@ import { DATASETS_EXPORTACAO } from "@/lib/admin";
 import { inputClass, labelClass } from "@/lib/caixa";
 import { exportarCSV } from "@/components/relatorios/shared";
 import { Carregando, SecaoAdmin, executarAcao, rpcAdmin } from "@/components/admin/shared";
+import { BackupAutomatico } from "@/components/admin/backup-automatico";
 import { Button } from "@/components/ui/button";
 
 interface BackupInfo {
@@ -78,6 +80,8 @@ export function AdminBackup() {
 
   return (
     <div className="space-y-6">
+      <BackupAutomatico />
+
       <SecaoAdmin
         titulo="Exportação administrativa"
         descricao="Gere cópias estruturadas em CSV para conferência externa ou guarda independente. Toda exportação é registrada na auditoria."
@@ -156,8 +160,8 @@ export function AdminBackup() {
             </div>
             <div className="mt-4 space-y-2 text-sm text-muted-foreground">
               <p className="flex items-center gap-2">
-                <Database className="size-4" /> Backup automático diário do banco gerenciado, com
-                retenção contínua no ambiente de nuvem do sistema.
+                <Database className="size-4" /> Cópia diária automática dos dados no Google Drive da
+                ITV, fora da plataforma do sistema.
               </p>
               <p className="flex items-center gap-2">
                 <ShieldCheck className="size-4" /> Chaves e segredos ficam apenas no servidor —
@@ -359,7 +363,8 @@ function RegistroBackup({ podeRegistrar }: { podeRegistrar: boolean }) {
                     {r.data_backup.split("-").reverse().join("/")}
                   </td>
                   <td className="px-3 py-2 text-muted-foreground">
-                    {TIPOS_BACKUP.find((t) => t.value === r.tipo)?.label ?? r.tipo}
+                    {[...TIPOS_BACKUP, TIPO_BACKUP_AUTOMATICO].find((t) => t.value === r.tipo)?.label ??
+                      r.tipo}
                   </td>
                   <td className="px-3 py-2 text-muted-foreground">
                     {r.local_armazenamento}

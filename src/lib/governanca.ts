@@ -148,6 +148,13 @@ export interface Tributo {
   status: TributoStatus;
   motivo_cancelamento: string | null;
   created_at: string;
+  automatico?: boolean;
+  escopo?: string | null;
+  disparo?: string | null;
+  tamanho_bytes?: number | null;
+  drive_pasta_url?: string | null;
+  concluido_em?: string | null;
+  erro?: string | null;
   responsavel?: { full_name: string } | null;
 }
 
@@ -191,6 +198,9 @@ export const TIPOS_BACKUP = [
   { value: "conferencia", label: "Conferência de integridade" },
 ];
 
+/** Tipo gravado pela rotina automática (não aparece no registro manual). */
+export const TIPO_BACKUP_AUTOMATICO = { value: "automatico", label: "Automático" };
+
 export const STATUS_BACKUP = [
   { value: "concluido", label: "Concluído" },
   { value: "parcial", label: "Parcial" },
@@ -205,6 +215,13 @@ export interface BackupRegistro {
   status: string;
   observacao: string | null;
   created_at: string;
+  automatico?: boolean;
+  escopo?: string | null;
+  disparo?: string | null;
+  tamanho_bytes?: number | null;
+  drive_pasta_url?: string | null;
+  concluido_em?: string | null;
+  erro?: string | null;
   responsavel?: { full_name: string } | null;
 }
 
