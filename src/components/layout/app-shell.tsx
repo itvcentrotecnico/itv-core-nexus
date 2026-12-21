@@ -198,6 +198,35 @@ function SemPerfilConfigurado() {
   );
 }
 
+/** Falha temporária na leitura do acesso: não significa ausência de perfil. */
+function FalhaCarregarAcesso({
+  tentarNovamente,
+  carregando,
+}: {
+  tentarNovamente: () => void;
+  carregando: boolean;
+}) {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+      <div className="w-full max-w-md rounded-lg border border-border bg-card p-8 text-center shadow-sm">
+        <img src={logoColor.url} alt="ITV Centro Técnico" className="mx-auto mb-6 h-10 w-auto" />
+        <h1 className="font-display text-lg font-bold text-foreground">Não foi possível confirmar seu acesso</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          A conexão falhou ao carregar seu perfil e suas permissões. Tente novamente.
+        </p>
+        <button
+          type="button"
+          onClick={tentarNovamente}
+          disabled={carregando}
+          className="mt-6 w-full rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+        >
+          {carregando ? "Verificando..." : "Tentar novamente"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 /** Bloqueio por URL direta: módulo sem permissão de visualização. */
 function ModuloBloqueado({ modulo, rota }: { modulo?: string | null; rota?: string }) {
   useEffect(() => {
@@ -228,7 +257,7 @@ function ModuloBloqueado({ modulo, rota }: { modulo?: string | null; rota?: stri
 export function AppShell() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const navigate = useNavigate();
-  const { bloqueado, roles, isLoading, isAdmin, can } = useAccess();
+  const { bloqueado, roles, isLoading, isError, isFetching, refetch, isAdmin, can } = useAccess();
   const somenteTv = roles.length > 0 && roles.every((r) => r === "tv_display");
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
@@ -238,6 +267,9 @@ export function AppShell() {
 
   if (bloqueado) return <ContaBloqueada />;
   if (somenteTv && !isLoading) return null;
+  if (!isLoading && isError) {
+    return <FalhaCarregarAcesso tentarNovamente={() => void refetch()} carregando={isFetching} />;
+  }
   if (!isLoading && roles.length === 0) return <SemPerfilConfigurado />;
 
   const moduloAtual = moduloDaRota(pathname);

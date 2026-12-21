@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { Session, User } from "@supabase/supabase-js";
 
 import { supabase } from "@/integrations/supabase/client";
+import { acessoEstaCarregando } from "@/lib/acesso";
 
 export type AppRole =
   | "administrador"
@@ -107,7 +108,7 @@ interface AccessData {
  * a segurança real é garantida por RLS.
  */
 export function useAccess() {
-  const { user } = useSession();
+  const { user, loading: sessionLoading } = useSession();
 
   const query = useQuery({
     queryKey: ["user-access", user?.id],
@@ -172,6 +173,7 @@ export function useAccess() {
 
   return {
     ...query,
+    isLoading: acessoEstaCarregando(sessionLoading, user?.id, query.isLoading),
     bloqueado,
     profile,
     roles: access.roles,
