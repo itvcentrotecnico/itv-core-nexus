@@ -516,7 +516,8 @@ export function LancamentoForm({
       ...(descricao.trim() ? { p_descricao: descricao.trim() } : {}),
       ...(tecnicoId ? { p_tecnico_id: tecnicoId } : {}),
       ...(observacao.trim() ? { p_observacao: observacao.trim() } : {}),
-      ...(autorizacaoId ? { p_desconto_autorizacao_id: autorizacaoId } : {}),
+      // A autorização de desconto só é vinculada no registro; a edição não a recebe.
+      ...(autorizacaoId && !editing ? { p_desconto_autorizacao_id: autorizacaoId } : {}),
     };
 
     setSaving(true);
@@ -559,6 +560,13 @@ export function LancamentoForm({
       }
       const lancamentoId = (result.id as string | undefined) ?? editing?.id;
       if (editing && lancamentoId) await salvarComissaoEntrega(lancamentoId);
+      const conferenciasDesfeitas = Number(result["conferencias_desfeitas"] ?? 0);
+      if (editing && conferenciasDesfeitas > 0) {
+        toast.warning(
+          "O pagamento foi alterado: a conferência deste recebimento foi desfeita. Confira de novo no Financeiro.",
+          { duration: 10000 },
+        );
+      }
       toast.success(
         editing
           ? "Lançamento atualizado."
@@ -757,7 +765,7 @@ export function LancamentoForm({
           </div>
 
           {/* Alçada de desconto */}
-          {(desconto ?? 0) > 0 && autorizacoesDisponiveis.length > 0 && !autorizacaoId && (
+          {!editing && (desconto ?? 0) > 0 && autorizacoesDisponiveis.length > 0 && !autorizacaoId && (
             <div className="mt-2 rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm">
               <p className="font-medium text-foreground">
                 Autorização de desconto aprovada disponível

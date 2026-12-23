@@ -386,6 +386,13 @@
       "when": 1797865006618,
       "tag": "0054_backup_automatico_google_drive",
       "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1798038516869,
+      "tag": "0055_caixa_editar_lancamento_conferido",
+      "breakpoints": true
     }
   ]
 }
