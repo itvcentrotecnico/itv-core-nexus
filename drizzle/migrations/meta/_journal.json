@@ -393,6 +393,13 @@
       "when": 1798038516869,
       "tag": "0055_caixa_editar_lancamento_conferido",
       "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1798387789835,
+      "tag": "0056_escalas_verificar_feriados_mesclados_2027",
+      "breakpoints": true
     }
   ]
 }
