@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "run_id": "01a2c309-f63e-7511-b674-443f5a4ec5f1",
+  "refreshed_at": "2026-12-29T18:24:17.764479085Z",
+  "nudged_at": "2026-12-29T17:45:24.44Z",
+  "title": "Próximos passos para saber quanto cada conserto rendeu",
+  "period": "22 a 29 de dezembro de 2026",
+  "window": {
+    "from": "2026-12-22",
+    "to": "2026-12-29",
+    "visits": 47
+  },
+  "reports": [],
+  "steps": [
+    {
+      "id": "stop-caixa-page-jumping",
+      "lane": "speed",
+      "title": "Fazer a tela do Caixa parar de pular ao abrir",
+      "status": "open",
+      "why": "Em 51 de 64 medições a tela do Caixa mudou de lugar enquanto carregava, e em 7 de 13 o conteúdo principal demorou a aparecer.",
+      "problem": "A tela do Caixa pula e demora a aparecer para quem lança as vendas",
+      "cause": "A causa provável são avisos que surgem acima das abas só depois de carregar, empurrando a lista de lançamentos para baixo na hora de clicar.",
+      "kind": "change",
+      "source": "user-behavior",
+      "cta": "Estabilizar a tela do Caixa",
+      "change": "Reserve o espaço dos avisos no topo do Caixa, para lançar vendas sem a tela pular.",
+      "message": "Quero que a tela do Caixa pare de pular ao abrir: em 51 de 64 medições da última semana ela mudou de lugar enquanto carregava, e em 7 de 13 demorou a mostrar o conteúdo. Passo stop-caixa-page-jumping de .lovable/north-star/next-steps.json.",
+      "context": "Período 22 a 29/12/2026, visitas de pessoas, sem robôs. Página /caixa: CLS 51 de 64 leituras ruins (p75 1,07); LCP 7 de 13 leituras ruins (p75 6,9 s). Em todo o app, CLS 29 de 57 e LCP 20 de 52 leituras ruins por série. /caixa teve 18 visitas de 47. Em src/routes/_authenticated/caixa.tsx, EstornosDoCaixa, RevisaoClassificacao, o banner de fechamento e BoletoCompensacaoAvisos (src/components/caixa/boleto-compensacao.tsx, que retorna null até os dados chegarem) ficam acima das abas e aparecem depois do carregamento. Confirmar a causa no código antes de mudar; reservar altura ou mover os avisos para baixo das abas. Conferir depois: menos leituras ruins de CLS e LCP em /caixa por 14 dias."
+    },
+    {
+      "id": "share-revenue-and-cost-rules",
+      "lane": "polish",
+      "title": "Fazer Faturamento, Metas e DRE usarem as mesmas contas",
+      "status": "open",
+      "problem": "Faturamento, Metas e DRE podem mostrar valores diferentes do mesmo mês",
+      "cause": "Uma devolução de venda ou de peça pode ser descontada numa tela e não em outra, e o gestor fica sem saber qual lucro é o real.",
+      "kind": "change",
+      "source": "dreaming",
+      "cta": "Unificar as contas de lucro",
+      "change": "Use uma só regra de vendas, devoluções e custos de peças nessas telas, para o lucro bater em todas.",
+      "message": "Quero que Relatórios de Faturamento, Metas, DRE e Compra de peças usem as mesmas vendas, devoluções e custos de peças, para o lucro de cada conserto e venda ser o mesmo em todas as telas. Planeje comigo antes de mudar. Passo share-revenue-and-cost-rules de .lovable/north-star/next-steps.json.",
+      "context": "Código frágil registrado nas revisões (sem visitas que o meçam). UPYV5ZX2VOUDSJZZ — arquivos: drizzle/migrations/0051_estornos_indicadores_liquidos.sql — correção: fazer os helpers SQL de receita compartilharem uma fonte para vendas e estornos elegíveis, mantendo contagens só de vendas e custo de mercadoria onde são usados. KBMYTJFL4BCPV7TX — arquivos: drizzle/migrations/0051_estornos_indicadores_liquidos.sql, drizzle/migrations/0053_compras_pecas_aba_estornos.sql, supabase/migrations/20260826011159_c098fb06-82ce-44db-a5fc-f034b9c3799b.sql — correção: compartilhar a definição SQL de quais custos de OS entram líquidos, deixando cada tela aplicar seu filtro de peças e contagem. Ambas são grandes e decisão do dono: planejar com o usuário primeiro."
+    },
+    {
+      "id": "run-deep-security-scan",
+      "lane": "launch",
+      "title": "Rodar uma verificação de segurança completa no app",
+      "status": "open",
+      "problem": "O app guarda dados da loja e nunca teve uma verificação completa",
+      "cause": "Essa verificação confere se alguém de outro perfil, ou de fora, consegue ver ou mudar dados que não deveria.",
+      "kind": "change",
+      "source": "security-scan",
+      "cta": "Rodar a verificação",
+      "change": "Rode a verificação completa de segurança e corrija o que ela apontar, para manter os dados fechados.",
+      "message": "Quero rodar uma verificação de segurança completa no app, que nunca teve uma, e ver o que ela aponta. Passo run-deep-security-scan de .lovable/north-star/next-steps.json.",
+      "context": "Última verificação profunda de segurança: nunca. O app tem login por convite, perfis e dados financeiros da loja."
+    },
+    {
+      "id": "check-app-for-bugs",
+      "lane": "launch",
+      "title": "Verificar o app em busca de bugs",
+      "status": "open",
+      "problem": "O app ainda não passou por uma verificação de bugs",
+      "cause": "Nenhuma verificação rodou até hoje. Ela percorre o app e lista o que está quebrado, para você escolher o que corrigir.",
+      "kind": "change",
+      "source": "qa-review",
+      "cta": "Verificar bugs",
+      "change": "Rode a verificação de bugs no app todo e escolha na lista o que corrigir primeiro.",
+      "message": "Quero verificar o app em busca de bugs e ver a lista do que está quebrado. Passo check-app-for-bugs de .lovable/north-star/next-steps.json.",
+      "context": "Verificação de bugs: nunca rodou; devida; 591 arquivos no projeto. Usar a skill check-for-bugs."
+    }
+  ]
+}
